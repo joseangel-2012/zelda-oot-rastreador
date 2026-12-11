@@ -1,0 +1,2172 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0a1612">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="OoT 100%">
+  <link id="pwa-manifest-link" rel="manifest">
+  <link id="pwa-apple-icon" rel="apple-touch-icon">
+  <title>Zelda: Ocarina of Time - Rastreador 100%</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Cinzel', 'serif'],
+          },
+          colors: {
+            hyrule: {
+              bg: '#08120e',
+              card: '#0f211a',
+              cardHover: '#152c23',
+              border: '#1f3f32',
+              gold: '#d4af37',
+              goldLight: '#f3d36b',
+              emerald: '#10b981',
+              sheikah: '#38bdf8',
+              crimson: '#ef4444'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+    body {
+      background-color: #08120e;
+      color: #f1f5f9;
+      overscroll-behavior-y: none;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #08120e;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1f3f32;
+      border-radius: 9999px;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes checkPop {
+      0% { transform: scale(0.8); }
+      50% { transform: scale(1.18); }
+      100% { transform: scale(1); }
+    }
+    .animate-pop {
+      animation: checkPop 0.22s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .triforce-glow {
+      filter: drop-shadow(0 0 8px rgba(212, 175, 55, 0.45));
+    }
+    .dungeon-grid {
+      background-image:
+        linear-gradient(to right, rgba(56, 189, 248, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56, 189, 248, 0.06) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+    @keyframes pinDrop {
+      0% { transform: translate(-50%, -130%) scale(0.5); opacity: 0; }
+      70% { transform: translate(-50%, -85%) scale(1.15); opacity: 1; }
+      100% { transform: translate(-50%, -92%) scale(1); opacity: 1; }
+    }
+    .pin-marker {
+      transform: translate(-50%, -92%);
+      animation: pinDrop 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-hyrule-gold/30 selection:text-hyrule-goldLight pb-24">
+
+  <!-- HEADER FIJO -->
+  <header class="sticky top-0 z-40 bg-[#08120e]/95 backdrop-blur-md border-b border-hyrule-border shadow-lg">
+    <div class="max-w-2xl mx-auto px-3.5 pt-3 pb-2.5">
+      <!-- Top Row: Title & Global % -->
+      <div class="flex items-center justify-between gap-2 mb-2.5">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <!-- Triforce SVG -->
+          <svg class="w-7 h-7 text-hyrule-gold triforce-glow shrink-0" viewBox="0 0 100 88" fill="currentColor">
+            <polygon points="50,2 26,44 74,44"/>
+            <polygon points="26,44 2,86 50,86"/>
+            <polygon points="74,44 50,86 98,86"/>
+          </svg>
+          <div class="min-w-0">
+            <h1 class="font-serif font-bold text-sm sm:text-base tracking-wide text-hyrule-goldLight truncate">
+              OCARINA OF TIME 100%
+            </h1>
+            <p class="text-[11px] text-slate-400 truncate">Rastreador Completo · PWA</p>
+          </div>
+        </div>
+
+        <!-- Circular Progress Badge & PWA Install Button -->
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="install-pwa-btn" onclick="installPwaApp()" class="hidden px-2.5 py-1.5 rounded-full bg-hyrule-gold text-hyrule-bg font-bold text-[11px] shadow hover:brightness-105 transition">
+            📲 Instalar
+          </button>
+          <div class="flex items-center gap-2 bg-hyrule-card border border-hyrule-border rounded-full pl-3 pr-1.5 py-1">
+            <div class="text-right">
+              <div id="header-percent" class="text-xs font-bold text-hyrule-goldLight leading-none">0%</div>
+              <div id="header-count" class="text-[10px] text-slate-400 leading-tight">0 / 238</div>
+            </div>
+            <div class="relative w-8 h-8 flex items-center justify-center">
+              <svg class="w-8 h-8 -rotate-90" viewBox="0 0 36 36">
+                <path class="text-hyrule-border" stroke-width="3.5" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                <path id="header-ring" class="text-hyrule-gold transition-all duration-500" stroke-dasharray="0, 100" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+              </svg>
+              <span class="absolute text-[9px] font-bold text-hyrule-gold">★</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search Input -->
+      <div class="relative">
+        <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+        </svg>
+        <input
+          id="search-input"
+          type="text"
+          placeholder="Buscar objeto, pieza de corazón, Skulltula..."
+          class="w-full bg-hyrule-card border border-hyrule-border focus:border-hyrule-gold rounded-xl pl-9 pr-8 py-2 text-xs sm:text-sm text-slate-100 placeholder-slate-400 focus:outline-none transition"
+        />
+        <button id="clear-search" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1 text-xs">
+          ✕
+        </button>
+      </div>
+
+      <!-- Quick Filter Pills -->
+      <div id="filter-bar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-2.5 pb-0.5">
+        <button onclick="setFilter('all')" data-filter="all" class="filter-pill shrink-0 px-3 py-1 rounded-full text-xs font-semibold transition border">Todos</button>
+        <button onclick="setFilter('pending')" data-filter="pending" class="filter-pill shrink-0 px-3 py-1 rounded-full text-xs font-semibold transition border">Pendientes</button>
+        <button onclick="setFilter('completed')" data-filter="completed" class="filter-pill shrink-0 px-3 py-1 rounded-full text-xs font-semibold transition border">Completados</button>
+        <button onclick="setFilter('child')" data-filter="child" class="filter-pill shrink-0 px-3 py-1 rounded-full text-xs font-semibold transition border">Link Niño</button>
+        <button onclick="setFilter('adult')" data-filter="adult" class="filter-pill shrink-0 px-3 py-1 rounded-full text-xs font-semibold transition border">Link Adulto</button>
+        <button onclick="setFilter('night')" data-filter="night" class="filter-pill shrink-0 px-3 py-1 rounded-full text-xs font-semibold transition border">Noche 🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN SCROLLABLE CONTENT -->
+  <main id="app-content" class="flex-1 max-w-2xl w-full mx-auto px-3.5 pt-4 space-y-4">
+    <!-- Contenido dinámico inyectado por JS -->
+  </main>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-300">
+    <div id="toast-msg" class="bg-hyrule-gold text-hyrule-bg font-bold text-xs px-4 py-2 rounded-full shadow-xl border border-hyrule-goldLight">
+      Guardado
+    </div>
+  </div>
+
+  <!-- MODAL BACKUP / RESET / MAP PINS -->
+  <div id="modal-overlay" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-hyrule-card border border-hyrule-border rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="modal-title" class="font-serif font-bold text-base text-hyrule-goldLight">Opciones</h3>
+        <button onclick="closeModal()" class="text-slate-400 hover:text-white p-1 text-lg leading-none">✕</button>
+      </div>
+      <div id="modal-body" class="space-y-3 text-sm text-slate-300"></div>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAVIGATION BAR (NATIVE APP STYLE - 7 TABS) -->
+  <nav class="fixed bottom-0 inset-x-0 z-40 bg-[#08120e]/95 backdrop-blur-md border-t border-hyrule-border pb-safe">
+    <div class="max-w-2xl mx-auto grid grid-cols-7 h-16">
+      <button onclick="switchTab('resumen')" data-tab="resumen" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 transition px-0.5">
+        <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+        <span class="text-[9px] sm:text-[10px] font-semibold truncate">Resumen</span>
+      </button>
+
+      <button onclick="switchTab('equipo')" data-tab="equipo" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 transition px-0.5">
+        <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/></svg>
+        <span class="text-[9px] sm:text-[10px] font-semibold truncate">Equipo</span>
+      </button>
+
+      <button onclick="switchTab('canciones')" data-tab="canciones" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 transition px-0.5">
+        <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        <span class="text-[9px] sm:text-[10px] font-semibold truncate">Melodías</span>
+      </button>
+
+      <button onclick="switchTab('corazones')" data-tab="corazones" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 transition px-0.5">
+        <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+        <span class="text-[9px] sm:text-[10px] font-semibold truncate">Corazones</span>
+      </button>
+
+      <button onclick="switchTab('skulltulas')" data-tab="skulltulas" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 transition px-0.5">
+        <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><path d="M8 20v2h8v-2"/><path d="m12.5 17-.5-1-.5 1h1z"/><path d="M16 20a2 2 0 0 0 1.56-3.25 8 8 0 1 0-11.12 0A2 2 0 0 0 8 20"/></svg>
+        <span class="text-[9px] sm:text-[10px] font-semibold truncate">Skulltulas</span>
+      </button>
+
+      <button onclick="switchTab('soluciones')" data-tab="soluciones" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 transition px-0.5">
+        <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+        <span class="text-[9px] sm:text-[10px] font-semibold truncate">Soluciones</span>
+      </button>
+
+      <button onclick="switchTab('mapa')" data-tab="mapa" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 transition px-0.5">
+        <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+        <span class="text-[9px] sm:text-[10px] font-semibold truncate">Mapa</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    // =========================================================================
+    // SOPORTE PWA (MANIFEST DINÁMICO, ICONO SVG Y SERVICE WORKER)
+    // =========================================================================
+    let deferredPwaPrompt = null;
+
+    function createTriforceIconDataUrl(size) {
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 120 120">
+          <rect width="120" height="120" rx="26" fill="#08120e"/>
+          <rect x="6" y="6" width="108" height="108" rx="22" fill="none" stroke="#d4af37" stroke-width="3"/>
+          <g fill="#f3d36b">
+            <polygon points="60,20 39,57 81,57"/>
+            <polygon points="39,57 18,94 60,94"/>
+            <polygon points="81,57 60,94 102,94"/>
+          </g>
+        </svg>
+      `.trim();
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    function setupPwaManifestAndServiceWorker() {
+      try {
+        const icon192 = createTriforceIconDataUrl(192);
+        const icon512 = createTriforceIconDataUrl(512);
+
+        const appleIconLink = document.getElementById('pwa-apple-icon');
+        if (appleIconLink) appleIconLink.href = icon192;
+
+        const manifestObj = {
+          name: 'Zelda: Ocarina of Time - Rastreador 100%',
+          short_name: 'OoT 100%',
+          description: 'Rastreador completo de objetos, piezas de corazón, skulltulas, soluciones y mapas interactivos.',
+          start_url: './',
+          display: 'standalone',
+          orientation: 'portrait',
+          background_color: '#08120e',
+          theme_color: '#0a1612',
+          icons: [
+            { src: icon192, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+            { src: icon512, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+          ]
+        };
+
+        const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+        const manifestUrl = URL.createObjectURL(manifestBlob);
+        const manifestLink = document.getElementById('pwa-manifest-link');
+        if (manifestLink) manifestLink.href = manifestUrl;
+
+        if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+          const swCode = `
+            const CACHE_NAME = 'oot-100-pwa-v1';
+            self.addEventListener('install', (event) => {
+              event.waitUntil(
+                caches.open(CACHE_NAME).then((cache) => cache.addAll(['./'])).catch(() => {})
+              );
+              self.skipWaiting();
+            });
+            self.addEventListener('activate', (event) => {
+              event.waitUntil(
+                caches.keys().then((keys) =>
+                  Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+                )
+              );
+              self.clients.claim();
+            });
+            self.addEventListener('fetch', (event) => {
+              if (event.request.method !== 'GET') return;
+              event.respondWith(
+                fetch(event.request)
+                  .then((res) => {
+                    const copy = res.clone();
+                    caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {});
+                    return res;
+                  })
+                  .catch(() => caches.match(event.request).then((cached) => cached || caches.match('./')))
+              );
+            });
+          `;
+          const swBlob = new Blob([swCode], { type: 'application/javascript' });
+          const swUrl = URL.createObjectURL(swBlob);
+          navigator.serviceWorker.register(swUrl).catch(() => {});
+        }
+      } catch (err) {
+        console.error('Error configurando PWA:', err);
+      }
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPwaPrompt = e;
+      const btn = document.getElementById('install-pwa-btn');
+      if (btn) btn.classList.remove('hidden');
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredPwaPrompt = null;
+      const btn = document.getElementById('install-pwa-btn');
+      if (btn) btn.classList.add('hidden');
+      showToast('¡App instalada en tu dispositivo!');
+    });
+
+    function installPwaApp() {
+      if (!deferredPwaPrompt) {
+        showToast('Usa "Añadir a pantalla de inicio" en tu navegador');
+        return;
+      }
+      deferredPwaPrompt.prompt();
+      deferredPwaPrompt.userChoice.then(() => {
+        deferredPwaPrompt = null;
+        const btn = document.getElementById('install-pwa-btn');
+        if (btn) btn.classList.add('hidden');
+      }).catch(() => {});
+    }
+    window.installPwaApp = installPwaApp;
+
+    // =========================================================================
+    // BASE DE DATOS COMPLETA DE OCARINA OF TIME (100%)
+    // =========================================================================
+    const GAME_DATA = [
+      // --- ESPADAS, ESCUDOS, TÚNICAS Y BOTAS ---
+      { id: 'sword_kokiri', cat: 'equipo', subcat: 'Armas y Equipo Principal', name: 'Espada Kokiri', era: 'child', night: false, hint: 'En un cofre dentro del campo de entrenamiento de Kokiri, tras pasar el túnel.' },
+      { id: 'sword_master', cat: 'equipo', subcat: 'Armas y Equipo Principal', name: 'Espada Maestra', era: 'adult', night: false, hint: 'Al sacar la espada de piedra en el Templo del Tiempo con las 3 Piedras Espirituales.' },
+      { id: 'sword_biggoron', cat: 'equipo', subcat: 'Armas y Equipo Principal', name: 'Espada de Biggoron', era: 'adult', night: false, hint: 'Completa la cadena de intercambio de adulto hasta llevar la Receta Ocular a Biggoron.' },
+      { id: 'sword_giant_knife', cat: 'equipo', subcat: 'Armas y Equipo Principal', name: 'Daga Gigante (en el proceso)', era: 'adult', night: false, hint: 'Cómprala por 200 rupias a Medigoron en Ciudad Goron (se rompe al usarla).' },
+
+      { id: 'shield_deku', cat: 'equipo', subcat: 'Armas y Equipo Principal', name: 'Escudo Deku', era: 'child', night: false, hint: 'Cómpralo por 40 rupias en la tienda del Bosque Kokiri.' },
+      { id: 'shield_hylia', cat: 'equipo', subcat: 'Armas y Equipo Principal', name: 'Escudo Hyliano', era: 'both', night: false, hint: 'Cómpralo por 80 rupias en la tienda de la Plaza del Mercado o encuéntralo en una tumba del Cementerio.' },
+      { id: 'shield_mirror', cat: 'equipo', subcat: 'Armas y Equipo Principal', name: 'Escudo Espejo', era: 'adult', night: false, hint: 'En un cofre al final del Templo del Espíritu de adulto.' },
+
+      { id: 'tunic_kokiri', cat: 'equipo', subcat: 'Túnicas y Botas', name: 'Túnica Kokiri', era: 'both', night: false, hint: 'Equipada desde el inicio del juego.' },
+      { id: 'tunic_goron', cat: 'equipo', subcat: 'Túnicas y Botas', name: 'Túnica Goron', era: 'adult', night: false, hint: 'Cómprala por 200 rupias en Ciudad Goron o libera a un Goron en la Cueva de los Dodongos.' },
+      { id: 'tunic_zora', cat: 'equipo', subcat: 'Túnicas y Botas', name: 'Túnica Zora', era: 'adult', night: false, hint: 'Cómprala por 300 rupias en la Fuente Zora tras descongelar al Rey Zora.' },
+
+      { id: 'boots_kokiri', cat: 'equipo', subcat: 'Túnicas y Botas', name: 'Botas Kokiri', era: 'both', night: false, hint: 'Equipadas desde el inicio del juego.' },
+      { id: 'boots_iron', cat: 'equipo', subcat: 'Túnicas y Botas', name: 'Botas de Hierro', era: 'adult', night: false, hint: 'En un cofre dentro de la Caverna de Hielo.' },
+      { id: 'boots_hover', cat: 'equipo', subcat: 'Túnicas y Botas', name: 'Botas Flotadoras / de Plomo', era: 'adult', night: false, hint: 'En un cofre tras vencer al minijefe del Templo de las Sombras.' },
+
+      // --- OBJETOS DE INVENTARIO (C / B) ---
+      { id: 'item_slingshot', cat: 'equipo', subcat: 'Inventario Principal', name: 'Tirachinas de las Hadas', era: 'child', night: false, hint: 'En un cofre dentro del Gran Árbol Deku.' },
+      { id: 'item_bombs', cat: 'equipo', subcat: 'Inventario Principal', name: 'Bombas', era: 'both', night: false, hint: 'Supera la prueba de entrada de la Cueva de los Dodongos.' },
+      { id: 'item_boomerang', cat: 'equipo', subcat: 'Inventario Principal', name: 'Bumerán', era: 'child', night: false, hint: 'En un cofre dentro de la Tripa de Jabu-Jabu.' },
+      { id: 'item_bow', cat: 'equipo', subcat: 'Inventario Principal', name: 'Arco de las Hadas', era: 'adult', night: false, hint: 'En un cofre dentro del Templo del Bosque.' },
+      { id: 'item_hookshot', cat: 'equipo', subcat: 'Inventario Principal', name: 'Gancho Lanzable', era: 'adult', night: false, hint: 'Vence a Dampé en su carrera dentro de una tumba del Cementerio.' },
+      { id: 'item_longshot', cat: 'equipo', subcat: 'Inventario Principal', name: 'Gancho Largo', era: 'adult', night: false, hint: 'Vence a tu Sombra (Dark Link) en el Templo del Agua.' },
+      { id: 'item_bombchus', cat: 'equipo', subcat: 'Inventario Principal', name: 'Bombchus', era: 'both', night: false, hint: 'Cómpralos en la tienda de Bombchus en el callejón de la Plaza del Mercado o encuéntralos en mazmorras.' },
+      { id: 'item_lens', cat: 'equipo', subcat: 'Inventario Principal', name: 'Lupa de la Verdad', era: 'adult', night: false, hint: 'Al final del Pozo de Kakariko (siendo adulto con la Canción de las Tormentas).' },
+      { id: 'item_beans', cat: 'equipo', subcat: 'Inventario Principal', name: 'Judías Mágicas (al menos 1)', era: 'child', night: false, hint: 'Cómpralas al vendedor junto al río en la entrada de la Fuente Zora.' },
+      { id: 'item_megaton', cat: 'equipo', subcat: 'Inventario Principal', name: 'Martillo Megatón', era: 'adult', night: false, hint: 'En un cofre tras vencer al minijefe del Templo del Fuego.' },
+      { id: 'item_fire_arrows', cat: 'equipo', subcat: 'Inventario Principal', name: 'Flechas de Fuego', era: 'adult', night: false, hint: 'Dispara una flecha normal al sol en el Lago de Hylia tras completar el Templo del Agua.' },
+      { id: 'item_ice_arrows', cat: 'equipo', subcat: 'Inventario Principal', name: 'Flechas de Hielo', era: 'adult', night: false, hint: 'En la zona de entrenamiento gerudo en la Fortaleza Gerudo.' },
+      { id: 'item_light_arrows', cat: 'equipo', subcat: 'Inventario Principal', name: 'Flechas de Luz', era: 'adult', night: false, hint: 'Rauru te las entrega en el Templo del Tiempo al reunir los medallones.' },
+
+      // --- HECHIZOS ---
+      { id: 'spell_dins', cat: 'equipo', subcat: 'Hechizos Mágicos', name: 'Fuego de Din', era: 'both', night: false, hint: 'Toca la piedra frente al Castillo de Hyrule (de niño) o Gran Hada del Fuego.' },
+      { id: 'spell_farores', cat: 'equipo', subcat: 'Hechizos Mágicos', name: 'Viento de Farore', era: 'both', night: false, hint: 'Toca la piedra en la Fuente Zora (de niño) o Gran Hada del Viento.' },
+      { id: 'spell_nayrus', cat: 'equipo', subcat: 'Hechizos Mágicos', name: 'Amor de Nayru', era: 'both', night: false, hint: 'Toca la piedra en el Coloso del Desierto (de niño) o Gran Hada de la Sabiduría.' },
+
+      // --- BOTELLAS ---
+      { id: 'bottle_1', cat: 'equipo', subcat: 'Botellas Vacías (4)', name: 'Botella Vacía #1', era: 'child', night: false, hint: 'Atrapa las 4 gallinas de Cucco Lady en Kakariko y habla con ella.' },
+      { id: 'bottle_2', cat: 'equipo', subcat: 'Botellas Vacías (4)', name: 'Botella Vacía #2', era: 'child', night: false, hint: 'En el Rancho Lon Lon hablando con Talon o completando su minijuego.' },
+      { id: 'bottle_3', cat: 'equipo', subcat: 'Botellas Vacías (4)', name: 'Botella Vacía #3', era: 'both', night: false, hint: 'Pesca un pez grande en el estanque de pesca del Lago de Hylia.' },
+      { id: 'bottle_4', cat: 'equipo', subcat: 'Botellas Vacías (4)', name: 'Botella Vacía #4 (Big Poe)', era: 'adult', night: true, hint: 'Entrega 10 Fantasmas Big Poe al guardián del mercado de noche con Epona.' },
+
+      // --- MEJORAS DE CAPACIDAD ---
+      { id: 'cap_wallet_adult', cat: 'equipo', subcat: 'Mejoras de Capacidad', name: 'Saco de Rupias de Adulto (200)', era: 'child', night: false, hint: 'Reúne 10 Skulltulas Doradas y habla con la familia maldita en Kakariko.' },
+      { id: 'cap_wallet_giant', cat: 'equipo', subcat: 'Mejoras de Capacidad', name: 'Saco de Rupias Gigante (500)', era: 'child', night: false, hint: 'Reúne 30 Skulltulas Doradas y habla con la familia maldita en Kakariko.' },
+      { id: 'cap_bullet_30', cat: 'equipo', subcat: 'Mejoras de Capacidad', name: 'Bolsa de Semillas (30)', era: 'child', night: false, hint: 'Gana el juego de tiro al blanco en el Bosque Kokiri.' },
+      { id: 'cap_bullet_40', cat: 'equipo', subcat: 'Mejoras de Capacidad', name: 'Bolsa de Semillas Grande (40)', era: 'child', night: false, hint: 'Gana el juego de tiro al blanco en el Bosque Kokiri siendo niño con más semillas.' },
+      { id: 'cap_bullet_50', cat: 'equipo', subcat: 'Mejoras de Capacidad', name: 'Bolsa de Semillas Gigante (50)', era: 'child', night: false, hint: 'Supera el tiro al blanco de la Plaza del Mercado siendo niño.' },
+      { id: 'cap_quiver_30', cat: 'equipo', subcat: 'Mejoras de Capacidad', name: 'Carcaj (30 flechas)', era: 'adult', night: false, hint: 'Al obtener el Arco de las Hadas en el Templo del Bosque.' },
+      { id: 'cap_quiver_40', cat: 'equipo', subcat: 'Mejoras de Capacidad', name: 'Carcaj Grande (40 flechas)', era: 'adult', night: false, hint: 'Gana el tiro al blanco en la Plaza del Mercado de adulto.' },
+      { id: 'cap_quiver_50', cat: 'equipo', subcat: 'Mejoras de Capacidad', name: 'Carcaj Gigante (50 flechas)', era: 'adult', night: false, hint: 'Consigue 1000+ puntos en el tiro a caballo en el Valle Gerudo.' },
+      { id: 'cap_bomb_20', cat: 'equipo', subcat: 'Mejoras de Capacidad', name: 'Bolsa de Bombas (20)', era: 'both', night: false, hint: 'Al obtener las Bombas en la Cueva de los Dodongos.' },
+      { id: 'cap_bomb_30', cat: 'equipo', subcat: 'Mejoras de Capacidad', name: 'Bolsa de Bombas Grande (30)', era: 'both', night: false, hint: 'Gana el juego de las bombas en Ciudad Goron o visita la Gran Hada.' },
+      { id: 'cap_bomb_40', cat: 'equipo', subcat: 'Mejoras de Capacidad', name: 'Bolsa de Bombas Gigante (40)', era: 'adult', night: false, hint: 'Supera el juego de las bombas de Ciudad Goron o visita la Gran Hada.' },
+      { id: 'cap_scale_silver', cat: 'equipo', subcat: 'Mejoras de Capacidad', name: 'Escama Plateada', era: 'child', night: false, hint: 'Gana el minijuego de buceo en el Dominio Zora.' },
+      { id: 'cap_scale_gold', cat: 'equipo', subcat: 'Mejoras de Capacidad', name: 'Escama Dorada', era: 'adult', night: false, hint: 'Rompe el récord de pesca (pez de 10+ libras) en el estanque del Lago de Hylia.' },
+      { id: 'cap_strength_goron', cat: 'equipo', subcat: 'Mejoras de Capacidad', name: 'Brazalete Goron', era: 'child', night: false, hint: 'Detén al Goron rodante en Ciudad Goron tras tocar la Canción de Saria.' },
+      { id: 'cap_strength_silver', cat: 'equipo', subcat: 'Mejoras de Capacidad', name: 'Guantelete Plateado', era: 'adult', night: false, hint: 'En un cofre al final del Templo del Espíritu (zona de niño/bloque).' },
+      { id: 'cap_strength_gold', cat: 'equipo', subcat: 'Mejoras de Capacidad', name: 'Guantelete Dorado', era: 'adult', night: false, hint: 'En el castillo de Ganon / zona final tras el Templo del Espíritu.' },
+      { id: 'cap_magic', cat: 'equipo', subcat: 'Mejoras de Capacidad', name: 'Barra de Magia', era: 'both', night: false, hint: 'Lleva la Carta de Zelda a la Gran Hada en el Cráter de la Montaña de la Muerte.' },
+      { id: 'cap_magic_double', cat: 'equipo', subcat: 'Mejoras de Capacidad', name: 'Doble Barra de Magia', era: 'both', night: false, hint: 'Con magia normal, lleva la Carta de Zelda de vuelta a la Gran Hada del Cráter.' },
+
+      // --- MISIONES DE INTERCAMBIO ---
+      { id: 'trade_child_keaton', cat: 'equipo', subcat: 'Misiones de Intercambio', name: 'Máscara Keaton', era: 'child', night: false, hint: 'Pídela en la tienda de máscaras tras entregar la Carta de Zelda.' },
+      { id: 'trade_child_skull', cat: 'equipo', subcat: 'Misiones de Intercambio', name: 'Máscara Calavera', era: 'child', night: false, hint: 'Vende la Máscara Keaton a un guardia en la entrada de Kakariko.' },
+      { id: 'trade_child_spooky', cat: 'equipo', subcat: 'Misiones de Intercambio', name: 'Máscara Espeluznante', era: 'child', night: false, hint: 'Presta la Máscara Calavera al niño del Cementerio.' },
+      { id: 'trade_child_bunny', cat: 'equipo', subcat: 'Misiones de Intercambio', name: 'Capucha de Conejo', era: 'child', night: false, hint: 'Asusta al niño del Cementerio con la Máscara Espeluznante.' },
+      { id: 'trade_child_truth', cat: 'equipo', subcat: 'Misiones de Intercambio', name: 'Máscara de la Verdad', era: 'child', night: false, hint: 'Vende la Capucha de Conejo a un corredor en la Llanura de Hyrule (de día).' },
+
+      { id: 'trade_adult_egg', cat: 'equipo', subcat: 'Misiones de Intercambio', name: 'Huevo Raro / Cucco', era: 'adult', night: false, hint: 'Habla con Talon dormido en la entrada de Kakariko.' },
+      { id: 'trade_adult_cojiro', cat: 'equipo', subcat: 'Misiones de Intercambio', name: 'Cojiro', era: 'adult', night: false, hint: 'Cuando nazca el pollo, muéstraselo a Cucco Lady en Kakariko.' },
+      { id: 'trade_adult_mushroom', cat: 'equipo', subcat: 'Misiones de Intercambio', name: 'Seta Extraña', era: 'adult', night: false, hint: 'Lleva a Cojiro al hombre del Bosque Perdido (antes de la pradera).' },
+      { id: 'trade_adult_potion', cat: 'equipo', subcat: 'Misiones de Intercambio', name: 'Poción Extraña', era: 'adult', night: false, hint: 'Entrega la Seta Extraña a la bruja Kotake en Kakariko antes de que pase el tiempo.' },
+      { id: 'trade_adult_poachers_saw', cat: 'equipo', subcat: 'Misiones de Intercambio', name: 'Sierra de Cazador Furtivo', era: 'adult', night: false, hint: 'Lleva la Poción Extraña de vuelta al hombre del Bosque Perdido.' },
+      { id: 'trade_adult_broken_sword', cat: 'equipo', subcat: 'Misiones de Intercambio', name: 'Espada de Biggoron Rota', era: 'adult', night: false, hint: 'Entrega la sierra al carpintero jefe en el Valle Gerudo.' },
+      { id: 'trade_adult_prescription', cat: 'equipo', subcat: 'Misiones de Intercambio', name: 'Receta Médica', era: 'adult', night: false, hint: 'Entrega la espada rota a Biggoron en la cumbre de la Montaña de la Muerte.' },
+      { id: 'trade_adult_eyeball_frog', cat: 'equipo', subcat: 'Misiones de Intercambio', name: 'Rana Ocular', era: 'adult', night: false, hint: 'Lleva la receta al Rey Zora descongelado en la Fuente Zora.' },
+      { id: 'trade_adult_eyedrops', cat: 'equipo', subcat: 'Misiones de Intercambio', name: 'Gotas Oculares', era: 'adult', night: false, hint: 'Entrega la rana al científico del Laboratorio del Lago de Hylia.' },
+
+      // --- MELODÍAS Y RELIQUIAS ---
+      { id: 'ocarina_fairy', cat: 'canciones', subcat: 'Ocarinas', name: 'Ocarina de las Hadas', era: 'child', night: false, hint: 'Te la regala Saria en el puente hacia el Bosque Perdido antes de salir de Kokiri.' },
+      { id: 'ocarina_time', cat: 'canciones', subcat: 'Ocarinas', name: 'Ocarina del Tiempo', era: 'child', night: false, hint: 'Zelda la lanza al foso del Castillo de Hyrule cuando huyes con Impa.' },
+
+      { id: 'song_zeldas_lullaby', cat: 'canciones', subcat: 'Canciones Principales', name: 'Nana de Zelda', era: 'child', night: false, hint: 'Aprende la canción con Impa en los jardines del Castillo de Hyrule.' },
+      { id: 'song_epona', cat: 'canciones', subcat: 'Canciones Principales', name: 'Canción de Epona', era: 'child', night: false, hint: 'Háblale a Malon en el Rancho Lon Lon tras hablar con Talon.' },
+      { id: 'song_saria', cat: 'canciones', subcat: 'Canciones Principales', name: 'Canción de Saria', era: 'child', night: false, hint: 'Ve a la Pradera Sagrada del Bosque (pasando el Bosque Perdido) y aprende con Saria.' },
+      { id: 'song_sun', cat: 'canciones', subcat: 'Canciones Principales', name: 'Canción del Sol', era: 'both', night: false, hint: 'Lee la lápida especial al fondo del Cementerio de Kakariko.' },
+      { id: 'song_time', cat: 'canciones', subcat: 'Canciones Principales', name: 'Canción del Tiempo', era: 'both', night: false, hint: 'En el altar de la Espada Maestra dentro del Templo del Tiempo.' },
+      { id: 'song_storms', cat: 'canciones', subcat: 'Canciones Principales', name: 'Canción de las Tormentas', era: 'both', night: false, hint: 'Toca frente al músico del molino de Kakariko siendo adulto.' },
+
+      { id: 'warp_minuet', cat: 'canciones', subcat: 'Melodías de Teletransporte', name: 'Minué del Bosque', era: 'adult', night: false, hint: 'Sheik te la enseña en la entrada de la Pradera Sagrada al volver como adulto.' },
+      { id: 'warp_bolero', cat: 'canciones', subcat: 'Melodías de Teletransporte', name: 'Bolero del Fuego', era: 'adult', night: false, hint: 'Sheik te la enseña en el Cráter de la Montaña de la Muerte.' },
+      { id: 'warp_serenade', cat: 'canciones', subcat: 'Melodías de Teletransporte', name: 'Serenata del Agua', era: 'adult', night: false, hint: 'Sheik te la enseña en la orilla del Lago de Hylia.' },
+      { id: 'warp_nocturne', cat: 'canciones', subcat: 'Melodías de Teletransporte', name: 'Nocturno de la Sombra', era: 'adult', night: false, hint: 'Sheik te la enseña en Kakariko al regresar del Templo del Agua.' },
+      { id: 'warp_requiem', cat: 'canciones', subcat: 'Melodías de Teletransporte', name: 'Réquiem del Espíritu', era: 'adult', night: false, hint: 'Sheik te la enseña en el Coloso del Desierto.' },
+      { id: 'warp_prelude', cat: 'canciones', subcat: 'Melodías de Teletransporte', name: 'Preludio de la Luz', era: 'adult', night: false, hint: 'Sheik te la enseña dentro del Templo del Tiempo.' },
+
+      { id: 'stone_kokiri_emerald', cat: 'canciones', subcat: 'Piedras Espirituales y Medallones', name: 'Esmeralda Kokiri', era: 'child', night: false, hint: 'Completa el Gran Árbol Deku.' },
+      { id: 'stone_goron_ruby', cat: 'canciones', subcat: 'Piedras Espirituales y Medallones', name: 'Rubí Goron', era: 'child', night: false, hint: 'Completa la Cueva de los Dodongos.' },
+      { id: 'stone_zora_sapphire', cat: 'canciones', subcat: 'Piedras Espirituales y Medallones', name: 'Zafiro Zora', era: 'child', night: false, hint: 'Completa la Tripa de Jabu-Jabu.' },
+      { id: 'medallion_forest', cat: 'canciones', subcat: 'Piedras Espirituales y Medallones', name: 'Medallón del Bosque', era: 'adult', night: false, hint: 'Derrota a Phantom Ganon en el Templo del Bosque.' },
+      { id: 'medallion_fire', cat: 'canciones', subcat: 'Piedras Espirituales y Medallones', name: 'Medallón del Fuego', era: 'adult', night: false, hint: 'Derrota a Volvagia en el Templo del Fuego.' },
+      { id: 'medallion_water', cat: 'canciones', subcat: 'Piedras Espirituales y Medallones', name: 'Medallón del Agua', era: 'adult', night: false, hint: 'Derrota a Morpha en el Templo del Agua.' },
+      { id: 'medallion_shadow', cat: 'canciones', subcat: 'Piedras Espirituales y Medallones', name: 'Medallón de la Sombra', era: 'adult', night: false, hint: 'Derrota a Bongo Bongo en el Templo de las Sombras.' },
+      { id: 'medallion_spirit', cat: 'canciones', subcat: 'Piedras Espirituales y Medallones', name: 'Medallón del Espíritu', era: 'adult', night: false, hint: 'Derrota a Twinrova en el Templo del Espíritu.' },
+      { id: 'medallion_light', cat: 'canciones', subcat: 'Piedras Espirituales y Medallones', name: 'Medallón de la Luz', era: 'adult', night: false, hint: 'Te lo entrega Rauru en el Templo del Tiempo.' },
+      { id: 'card_gerudo', cat: 'canciones', subcat: 'Piedras Espirituales y Medallones', name: 'Pase / Tarjeta Gerudo', era: 'adult', night: false, hint: 'Rescata a los 4 carpinteros en la Fortaleza Gerudo.' },
+      { id: 'stone_agony', cat: 'canciones', subcat: 'Piedras Espirituales y Medallones', name: 'Piedra de Agonía', era: 'child', night: false, hint: 'Entrega 20 Skulltulas Doradas en la casa de Kakariko.' },
+
+      // --- CONTENEDORES DE CORAZÓN (8 JEFES) ---
+      { id: 'hc_deku', cat: 'corazones', subcat: 'Contenedores de Corazón (Jefes)', name: 'Contenedor: Reina Gohma (Árbol Deku)', era: 'child', night: false, hint: 'Derrota a Reina Gohma en el Gran Árbol Deku.' },
+      { id: 'hc_dodongo', cat: 'corazones', subcat: 'Contenedores de Corazón (Jefes)', name: 'Contenedor: Rey Dodongo', era: 'child', night: false, hint: 'Derrota a Rey Dodongo en la Cueva de los Dodongos.' },
+      { id: 'hc_jabu', cat: 'corazones', subcat: 'Contenedores de Corazón (Jefes)', name: 'Contenedor: Barinade (Jabu-Jabu)', era: 'child', night: false, hint: 'Derrota a Barinade en la Tripa de Jabu-Jabu.' },
+      { id: 'hc_forest', cat: 'corazones', subcat: 'Contenedores de Corazón (Jefes)', name: 'Contenedor: Phantom Ganon (Bosque)', era: 'adult', night: false, hint: 'Derrota a Phantom Ganon en el Templo del Bosque.' },
+      { id: 'hc_fire', cat: 'corazones', subcat: 'Contenedores de Corazón (Jefes)', name: 'Contenedor: Volvagia (Fuego)', era: 'adult', night: false, hint: 'Derrota a Volvagia en el Templo del Fuego.' },
+      { id: 'hc_water', cat: 'corazones', subcat: 'Contenedores de Corazón (Jefes)', name: 'Contenedor: Morpha (Agua)', era: 'adult', night: false, hint: 'Derrota a Morpha en el Templo del Agua.' },
+      { id: 'hc_shadow', cat: 'corazones', subcat: 'Contenedores de Corazón (Jefes)', name: 'Contenedor: Bongo Bongo (Sombras)', era: 'adult', night: false, hint: 'Derrota a Bongo Bongo en el Templo de las Sombras.' },
+      { id: 'hc_spirit', cat: 'corazones', subcat: 'Contenedores de Corazón (Jefes)', name: 'Contenedor: Twinrova (Espíritu)', era: 'adult', night: false, hint: 'Derrota a Twinrova en el Templo del Espíritu.' },
+
+      // --- PIEZAS DE CORAZÓN (36) ---
+      { id: 'hp_01', cat: 'corazones', subcat: 'Piezas de Corazón (36)', name: 'Pieza #01 - Bosque Kokiri (Gemelos)', era: 'child', night: false, hint: 'Pasa el laberinto de troncos cerca de los niños gemelos en el Bosque Kokiri.' },
+      { id: 'hp_02', cat: 'corazones', subcat: 'Piezas de Corazón (36)', name: 'Pieza #02 - Bosque Kokiri (Bosque Perdido)', era: 'child', night: false, hint: 'Toca la Canción de Saria para los dos Skull Kids en la zona del Bosque Perdido.' },
+      { id: 'hp_03', cat: 'corazones', subcat: 'Piezas de Corazón (36)', name: 'Pieza #03 - Bosque Perdido (Golems)', era: 'child', night: false, hint: 'Toca la ocarina frente a los dos Golems de piedra en el Bosque Perdido.' },
+      { id: 'hp_04', cat: 'corazones', subcat: 'Piezas de Corazón (36)', name: 'Pieza #04 - Llanura de Hyrule (Cerca del Mercado)', era: 'both', night: false, hint: 'Explota la roca agrietada cerca de la entrada de la Plaza del Mercado y entra al foso.' },
+      { id: 'hp_05', cat: 'corazones', subcat: 'Piezas de Corazón (36)', name: 'Pieza #05 - Mercado (Cofre del Tesoro)', era: 'child', night: false, hint: 'Gana el juego del Cofre del Tesoro en la Plaza del Mercado (usa Lupa de la Verdad si quieres).' },
+      { id: 'hp_06', cat: 'corazones', subcat: 'Piezas de Corazón (36)', name: 'Pieza #06 - Mercado (Perro de Richard)', era: 'child', night: true, hint: 'De noche en el callejón, habla con la chica del perro blanco tras obtener la Máscara de Perro/Venta.' },
+      { id: 'hp_07', cat: 'corazones', subcat: 'Piezas de Corazón (36)', name: 'Pieza #07 - Rancho Lon Lon (Torre)', era: 'child', night: false, hint: 'Sube a lo alto de la torre del corral en el Rancho Lon Lon.' },
+      { id: 'hp_08', cat: 'corazones', subcat: 'Piezas de Corazón (36)', name: 'Pieza #08 - Rancho Lon Lon (Corral)', era: 'both', night: false, hint: 'En una esquina del corral exterior del Rancho Lon Lon.' },
+      { id: 'hp_09', cat: 'corazones', subcat: 'Piezas de Corazón (36)', name: 'Pieza #09 - Kakariko (Tejado de la Casa)', era: 'both', night: false, hint: 'Sube al gallinero, salta al tejado de la casa de la esquina y de ahí al tejado principal.' },
+      { id: 'hp_10', cat: 'corazones', subcat: 'Piezas de Corazón (36)', name: 'Pieza #10 - Kakariko (Granja de Cuccos)', era: 'child', night: false, hint: 'Entra al corral con un Cucco y lánzalo hacia la repisa elevada.' },
+      { id: 'hp_11', cat: 'corazones', subcat: 'Piezas de Corazón (36)', name: 'Pieza #11 - Kakariko (Cementerio - Tumba)', era: 'child', night: false, hint: 'Abre la tumba con flores en el Cementerio y toca la Canción del Sol.' },
+      { id: 'hp_12', cat: 'corazones', subcat: 'Piezas de Corazón (36)', name: 'Pieza #12 - Cementerio (Carrera de Dampé)', era: 'adult', night: false, hint: 'Termina la segunda carrera de Dampé en menos de 1 minuto.' },
+      { id: 'hp_13', cat: 'corazones', subcat: 'Piezas de Corazón (36)', name: 'Pieza #13 - Cementerio (Salto con Gancho)', era: 'adult', night: false, hint: 'Usa el Gancho Lanzable en la antorcha alta cerca de la entrada del Cementerio.' },
+      { id: 'hp_14', cat: 'corazones', subcat: 'Piezas de Corazón (36)', name: 'Pieza #14 - Montaña de la Muerte (Cornisa)', era: 'both', night: false, hint: 'Explota la pared agrietada en el camino de subida a la Montaña de la Muerte.' },
+      { id: 'hp_15', cat: 'corazones', subcat: 'Piezas de Corazón (36)', name: 'Pieza #15 - Cráter de la Montaña (Puente)', era: 'adult', night: false, hint: 'Cruza el puente de piedra en el Cráter usando el Martillo Megatón o plántale una judía de niño.' },
+      { id: 'hp_16', cat: 'corazones', subcat: 'Piezas de Corazón (36)', name: 'Pieza #16 - Río Zora (Plataforma alta)', era: 'child', night: false, hint: 'Sube a la repisa alta cerca del inicio del Río Zora usando un Cucco.' },
+      { id: 'hp_17', cat: 'corazones', subcat: 'Piezas de Corazón (36)', name: 'Pieza #17 - Río Zora (Cascada)', era: 'both', night: false, hint: 'Detrás de la cascada / zona elevada sobre el Río Zora.' },
+      { id: 'hp_18', cat: 'corazones', subcat: 'Piezas de Corazón (36)', name: 'Pieza #18 - Río Zora (7 Rupias/Monedas)', era: 'adult', night: false, hint: 'Recoge las monedas/rupias en el recorrido del Río Zora o usa la judía mágica.' },
+      { id: 'hp_19', cat: 'corazones', subcat: 'Piezas de Corazón (36)', name: 'Pieza #19 - Dominio Zora (Antorchas)', era: 'child', night: false, hint: 'Enciende las antorchas no encendidas en el Dominio Zora con un palo Deku o Fuego de Din.' },
+      { id: 'hp_20', cat: 'corazones', subcat: 'Piezas de Corazón (36)', name: 'Pieza #20 - Fuente Zora (Roca)', era: 'adult', night: false, hint: 'Usa el Martillo Megatón sobre la roca plateada/agrietada en la Fuente Zora.' },
+      { id: 'hp_21', cat: 'corazones', subcat: 'Piezas de Corazón (36)', name: 'Pieza #21 - Fuente Zora (Hielo)', era: 'adult', night: false, hint: 'En lo alto de la zona helada de la Fuente Zora tras descongelar el área.' },
+      { id: 'hp_22', cat: 'corazones', subcat: 'Piezas de Corazón (36)', name: 'Pieza #22 - Lago de Hylia (Isla)', era: 'child', night: false, hint: 'Bucea al fondo en la zona de la isla del Lago de Hylia con la Escama Plateada.' },
+      { id: 'hp_23', cat: 'corazones', subcat: 'Piezas de Corazón (36)', name: 'Pieza #23 - Lago de Hylia (Espantapájaros)', era: 'adult', night: false, hint: 'Toca la Canción del Espantapájaros frente a Pierre en lo alto del laboratorio.' },
+      { id: 'hp_24', cat: 'corazones', subcat: 'Piezas de Corazón (36)', name: 'Pieza #24 - Lago de Hylia (Pesca)', era: 'both', night: false, hint: 'Pesca un pez de récord (14+ libras niño / 18+ adulto) en el estanque de pesca.' },
+      { id: 'hp_25', cat: 'corazones', subcat: 'Piezas de Corazón (36)', name: 'Pieza #25 - Valle Gerudo (Caja)', era: 'adult', night: false, hint: 'Sube a la repisa superior cerca del puente roto del Valle Gerudo con Epona o Gancho Largo.' },
+      { id: 'hp_26', cat: 'corazones', subcat: 'Piezas de Corazón (36)', name: 'Pieza #26 - Valle Gerudo (Cascada)', era: 'adult', night: false, hint: 'En lo alto cerca de la cascada / entrada del Valle Gerudo.' },
+      { id: 'hp_27', cat: 'corazones', subcat: 'Piezas de Corazón (36)', name: 'Pieza #27 - Fortaleza Gerudo (Tejado)', era: 'adult', night: false, hint: 'En una jaula/tejado elevado dentro de la Fortaleza Gerudo.' },
+      { id: 'hp_28', cat: 'corazones', subcat: 'Piezas de Corazón (36)', name: 'Pieza #28 - Tiro a Caballo (1500 pts)', era: 'adult', night: false, hint: 'Consigue 1500 puntos o más en el tiro con arco a caballo en el Valle Gerudo.' },
+      { id: 'hp_29', cat: 'corazones', subcat: 'Piezas de Corazón (36)', name: 'Pieza #29 - Coloso del Desierto (Judía)', era: 'both', night: false, hint: 'Planta una Judía Mágica de niño en el Coloso y súbela de adulto.' },
+      { id: 'hp_30', cat: 'corazones', subcat: 'Piezas de Corazón (36)', name: 'Pieza #30 - Coloso del Desierto (Gruta)', era: 'both', night: false, hint: 'Explota la pared agrietada a la izquierda de la entrada del Templo del Espíritu.' },
+      { id: 'hp_31', cat: 'corazones', subcat: 'Piezas de Corazón (36)', name: 'Pieza #31 - Pozo de Kakariko', era: 'adult', night: false, hint: 'En un cofre oculto dentro del Pozo de Kakariko usando la Lupa de la Verdad.' },
+      { id: 'hp_32', cat: 'corazones', subcat: 'Piezas de Corazón (36)', name: 'Pieza #32 - Templo del Bosque', era: 'adult', night: false, hint: 'En el patio exterior con la fuente/escaleras del Templo del Bosque.' },
+      { id: 'hp_33', cat: 'corazones', subcat: 'Piezas de Corazón (36)', name: 'Pieza #33 - Templo del Fuego', era: 'adult', night: false, hint: 'En una sala lateral tras usar el Martillo Megatón en interruptores/bloques.' },
+      { id: 'hp_34', cat: 'corazones', subcat: 'Piezas de Corazón (36)', name: 'Pieza #34 - Templo del Agua', era: 'adult', night: false, hint: 'En una sala tras cambiar el nivel del agua y usar el Gancho Largo.' },
+      { id: 'hp_35', cat: 'corazones', subcat: 'Piezas de Corazón (36)', name: 'Pieza #35 - Templo de las Sombras', era: 'adult', night: false, hint: 'En el barco fantasma o pasillo invisible con la Lupa de la Verdad.' },
+      { id: 'hp_36', cat: 'corazones', subcat: 'Piezas de Corazón (36)', name: 'Pieza #36 - Castillo de Ganon', era: 'adult', night: false, hint: 'En la zona/barrera correspondiente antes de la torre final del Castillo de Ganon.' },
+
+      // --- 100 SKULLTULAS DORADAS ---
+      // Gran Árbol Deku (4)
+      { id: 'gs_001', cat: 'skulltulas', subcat: 'Gran Árbol Deku (4)', name: 'Skulltula #001 - Árbol Deku (Enredaderas)', era: 'child', night: false, hint: 'En la pared de enredaderas en la planta baja del Gran Árbol Deku.' },
+      { id: 'gs_002', cat: 'skulltulas', subcat: 'Gran Árbol Deku (4)', name: 'Skulltula #002 - Árbol Deku (Sala del Compás)', era: 'child', night: false, hint: 'Usa el tirachinas o salta hacia la pared en la sala del compás/puertas.' },
+      { id: 'gs_003', cat: 'skulltulas', subcat: 'Gran Árbol Deku (4)', name: 'Skulltula #003 - Árbol Deku (Sótano/Agua)', era: 'child', night: false, hint: 'En la zona inferior tras empujar el bloque al agua.' },
+      { id: 'gs_004', cat: 'skulltulas', subcat: 'Gran Árbol Deku (4)', name: 'Skulltula #004 - Árbol Deku (Salida del Jefe)', era: 'child', night: false, hint: 'En la pared de enredaderas cerca de la salida tras vencer a Reina Gohma.' },
+
+      // Cueva de los Dodongos (5)
+      { id: 'gs_005', cat: 'skulltulas', subcat: 'Cueva de los Dodongos (5)', name: 'Skulltula #005 - Dodongos (Entrada)', era: 'child', night: false, hint: 'En la pared lateral cerca de la entrada tras abrir el paso.' },
+      { id: 'gs_006', cat: 'skulltulas', subcat: 'Cueva de los Dodongos (5)', name: 'Skulltula #006 - Dodongos (Escalera)', era: 'child', night: false, hint: 'En las enredaderas de la sala con escaleras/puente.' },
+      { id: 'gs_007', cat: 'skulltulas', subcat: 'Cueva de los Dodongos (5)', name: 'Skulltula #007 - Dodongos (Puente sobre lava)', era: 'child', night: false, hint: 'Usa el Bumerán para traerla desde el puente sobre la lava.' },
+      { id: 'gs_008', cat: 'skulltulas', subcat: 'Cueva de los Dodongos (5)', name: 'Skulltula #008 - Dodongos (Sala de Bombas)', era: 'child', night: false, hint: 'En la pared de la sala de las flores bomba/bloques.' },
+      { id: 'gs_009', cat: 'skulltulas', subcat: 'Cueva de los Dodongos (5)', name: 'Skulltula #009 - Dodongos (Cerca del Jefe)', era: 'child', night: false, hint: 'En las enredaderas cerca de la puerta del jefe Rey Dodongo.' },
+
+      // Tripa de Jabu-Jabu (4)
+      { id: 'gs_010', cat: 'skulltulas', subcat: 'Tripa de Jabu-Jabu (4)', name: 'Skulltula #010 - Jabu-Jabu (Sala inicial)', era: 'child', night: false, hint: 'En una esquina elevada al inicio tras pasar los primeros pasillos.' },
+      { id: 'gs_011', cat: 'skulltulas', subcat: 'Tripa de Jabu-Jabu (4)', name: 'Skulltula #011 - Jabu-Jabu (Bumerán)', era: 'child', night: false, hint: 'Usa el Bumerán en la sala de los tentáculos/interruptores.' },
+      { id: 'gs_012', cat: 'skulltulas', subcat: 'Tripa de Jabu-Jabu (4)', name: 'Skulltula #012 - Jabu-Jabu (Pasillo inferior)', era: 'child', night: false, hint: 'En la pared de la zona inferior antes de subir al jefe.' },
+      { id: 'gs_013', cat: 'skulltulas', subcat: 'Tripa de Jabu-Jabu (4)', name: 'Skulltula #013 - Jabu-Jabu (Antes de Barinade)', era: 'child', night: false, hint: 'Cerca del pasillo previo a la cámara de Barinade.' },
+
+      // Templo del Bosque (5)
+      { id: 'gs_014', cat: 'skulltulas', subcat: 'Templo del Bosque (5)', name: 'Skulltula #014 - Bosque (Patio inicial)', era: 'adult', night: false, hint: 'En las enredaderas del patio de entrada del Templo del Bosque.' },
+      { id: 'gs_015', cat: 'skulltulas', subcat: 'Templo del Bosque (5)', name: 'Skulltula #015 - Bosque (Sala del pozo)', era: 'adult', night: false, hint: 'Usa el Gancho Lanzable en la sala donde vacías el pozo.' },
+      { id: 'gs_016', cat: 'skulltulas', subcat: 'Templo del Bosque (5)', name: 'Skulltula #016 - Bosque (Pasillo giratorio)', era: 'adult', night: false, hint: 'En el pasillo de paredes giratorias/cuadros.' },
+      { id: 'gs_017', cat: 'skulltulas', subcat: 'Templo del Bosque (5)', name: 'Skulltula #017 - Bosque (Patio exterior)', era: 'adult', night: false, hint: 'En la pared con hiedra del patio exterior con escaleras.' },
+      { id: 'gs_018', cat: 'skulltulas', subcat: 'Templo del Bosque (5)', name: 'Skulltula #018 - Bosque (Bloques)', era: 'adult', night: false, hint: 'En la sala de bloques/techo tras resolver el puzzle.' },
+
+      // Templo del Fuego (5)
+      { id: 'gs_019', cat: 'skulltulas', subcat: 'Templo del Fuego (5)', name: 'Skulltula #019 - Fuego (Entrada/Jaula)', era: 'adult', night: false, hint: 'En la jaula/pared cerca de la entrada tras liberar al primer Goron.' },
+      { id: 'gs_020', cat: 'skulltulas', subcat: 'Templo del Fuego (5)', name: 'Skulltula #020 - Fuego (Lava/Plataformas)', era: 'adult', night: false, hint: 'En una pared sobre la lava usando el Gancho Lanzable.' },
+      { id: 'gs_021', cat: 'skulltulas', subcat: 'Templo del Fuego (5)', name: 'Skulltula #021 - Fuego (Martillo)', era: 'adult', night: false, hint: 'En la sala tras obtener el Martillo Megatón y golpear el interruptor.' },
+      { id: 'gs_022', cat: 'skulltulas', subcat: 'Templo del Fuego (5)', name: 'Skulltula #022 - Fuego (Fuego/Paredes)', era: 'adult', night: false, hint: 'En la zona de fuego/rejas antes de la subida final.' },
+      { id: 'gs_023', cat: 'skulltulas', subcat: 'Templo del Fuego (5)', name: 'Skulltula #023 - Fuego (Subida a Volvagia)', era: 'adult', night: false, hint: 'En la torre/escalera cerca de la puerta de Volvagia.' },
+
+      // Templo del Agua (5)
+      { id: 'gs_024', cat: 'skulltulas', subcat: 'Templo del Agua (5)', name: 'Skulltula #024 - Agua (Pilar central)', era: 'adult', night: false, hint: 'En las rejas/pared de la torre central al cambiar el nivel del agua.' },
+      { id: 'gs_025', cat: 'skulltulas', subcat: 'Templo del Agua (5)', name: 'Skulltula #025 - Agua (Cascada/Corriente)', era: 'adult', night: false, hint: 'En la sala con corrientes de agua y rejas.' },
+      { id: 'gs_026', cat: 'skulltulas', subcat: 'Templo del Agua (5)', name: 'Skulltula #026 - Agua (Sala de rocas/Gancho)', era: 'adult', night: false, hint: 'En lo alto usando el Gancho Largo.' },
+      { id: 'gs_027', cat: 'skulltulas', subcat: 'Templo del Agua (5)', name: 'Skulltula #027 - Agua (Río subterráneo)', era: 'adult', night: false, hint: 'En la pared del canal/río tras bajar el agua.' },
+      { id: 'gs_028', cat: 'skulltulas', subcat: 'Templo del Agua (5)', name: 'Skulltula #028 - Agua (Antes de Morpha)', era: 'adult', night: false, hint: 'Cerca del pasillo que lleva a la cámara de Morpha.' },
+
+      // Pozo de Kakariko (3)
+      { id: 'gs_029', cat: 'skulltulas', subcat: 'Pozo de Kakariko (3)', name: 'Skulltula #029 - Pozo (Sala principal)', era: 'adult', night: false, hint: 'En una esquina/pared visible con la Lupa de la Verdad.' },
+      { id: 'gs_030', cat: 'skulltulas', subcat: 'Pozo de Kakariko (3)', name: 'Skulltula #030 - Pozo (Pasillo falso)', era: 'adult', night: false, hint: 'En la pared detrás de un muro falso/ilusionario.' },
+      { id: 'gs_031', cat: 'skulltulas', subcat: 'Pozo de Kakariko (3)', name: 'Skulltula #031 - Pozo (Zona de manos/llaves)', era: 'adult', night: false, hint: 'En la zona lateral antes de la salida del pozo.' },
+
+      // Templo de las Sombras (5)
+      { id: 'gs_032', cat: 'skulltulas', subcat: 'Templo de las Sombras (5)', name: 'Skulltula #032 - Sombras (Guillotinas)', era: 'adult', night: false, hint: 'En la sala de las cuchillas/guillotinas usando el Gancho Largo.' },
+      { id: 'gs_033', cat: 'skulltulas', subcat: 'Templo de las Sombras (5)', name: 'Skulltula #033 - Sombras (Cráneo gigante)', era: 'adult', night: false, hint: 'En la sala con el cráneo grande/plataformas.' },
+      { id: 'gs_034', cat: 'skulltulas', subcat: 'Templo de las Sombras (5)', name: 'Skulltula #034 - Sombras (Barco fantasma)', era: 'adult', night: false, hint: 'En el mástil/pared del barco fantasma.' },
+      { id: 'gs_035', cat: 'skulltulas', subcat: 'Templo de las Sombras (5)', name: 'Skulltula #035 - Sombras (Tres cofres)', era: 'adult', night: false, hint: 'En la sala de los tres cofres/rejas invisibles.' },
+      { id: 'gs_036', cat: 'skulltulas', subcat: 'Templo de las Sombras (5)', name: 'Skulltula #036 - Sombras (Antes de Bongo Bongo)', era: 'adult', night: false, hint: 'Cerca de la puerta del jefe Bongo Bongo.' },
+
+      // Templo del Espíritu (5)
+      { id: 'gs_037', cat: 'skulltulas', subcat: 'Templo del Espíritu (5)', name: 'Skulltula #037 - Espíritu (Estatua inicial)', era: 'child', night: false, hint: 'En la pared/enredaderas de la sala de la estatua gigante.' },
+      { id: 'gs_038', cat: 'skulltulas', subcat: 'Templo del Espíritu (5)', name: 'Skulltula #038 - Espíritu (Sala del sol)', era: 'child', night: false, hint: 'Usa el Bumerán en la sala del espejo/sol de niño.' },
+      { id: 'gs_039', cat: 'skulltulas', subcat: 'Templo del Espíritu (5)', name: 'Skulltula #039 - Espíritu (Escaleras)', era: 'adult', night: false, hint: 'En las escaleras/pared de adulto.' },
+      { id: 'gs_040', cat: 'skulltulas', subcat: 'Templo del Espíritu (5)', name: 'Skulltula #040 - Espíritu (Cuchillas/Espejo)', era: 'adult', night: false, hint: 'En la sala con cuchillas giratorias o espejos.' },
+      { id: 'gs_041', cat: 'skulltulas', subcat: 'Templo del Espíritu (5)', name: 'Skulltula #041 - Espíritu (Antes de Twinrova)', era: 'adult', night: false, hint: 'En la subida previa a la cámara de Twinrova.' },
+
+      // Caverna de Hielo (3)
+      { id: 'gs_042', cat: 'skulltulas', subcat: 'Caverna de Hielo (3)', name: 'Skulltula #042 - Hielo (Patinaje)', era: 'adult', night: false, hint: 'En una repisa/pared en la pista de hielo.' },
+      { id: 'gs_043', cat: 'skulltulas', subcat: 'Caverna de Hielo (3)', name: 'Skulltula #043 - Hielo (Bloques de hielo)', era: 'adult', night: false, hint: 'En la sala de bloques/cristales azules.' },
+      { id: 'gs_044', cat: 'skulltulas', subcat: 'Caverna de Hielo (3)', name: 'Skulltula #044 - Hielo (Cerca de Botas)', era: 'adult', night: false, hint: 'Cerca de la zona de las Botas de Hierro.' },
+
+      // Exterior / Zonas (56 restantes para llegar a 100)
+      { id: 'gs_045', cat: 'skulltulas', subcat: 'Bosque Kokiri y Perdido (4)', name: 'Skulltula #045 - Kokiri (Casa de los Hermanos)', era: 'child', night: true, hint: 'De noche detrás de la casa de los hermanos en el Bosque Kokiri.' },
+      { id: 'gs_046', cat: 'skulltulas', subcat: 'Bosque Kokiri y Perdido (4)', name: 'Skulltula #046 - Kokiri (Judía Mágica)', era: 'adult', night: false, hint: 'Planta una Judía Mágica de niño junto a la casa de las tiendas y sube de adulto.' },
+      { id: 'gs_047', cat: 'skulltulas', subcat: 'Bosque Kokiri y Perdido (4)', name: 'Skulltula #047 - Bosque Perdido (Judía 1)', era: 'adult', night: false, hint: 'Planta una Judía Mágica de niño en el Bosque Perdido y recógela de adulto.' },
+      { id: 'gs_048', cat: 'skulltulas', subcat: 'Bosque Kokiri y Perdido (4)', name: 'Skulltula #048 - Bosque Perdido (Judía 2)', era: 'adult', night: false, hint: 'En la segunda planta de judía en el Bosque Perdido.' },
+
+      { id: 'gs_049', cat: 'skulltulas', subcat: 'Llanura de Hyrule y Rancho (4)', name: 'Skulltula #049 - Llanura (Cueva de Piedras)', era: 'both', night: false, hint: 'Rompe las rocas cerca de la valla del Rancho Lon Lon y entra a la cueva.' },
+      { id: 'gs_050', cat: 'skulltulas', subcat: 'Llanura de Hyrule y Rancho (4)', name: 'Skulltula #050 - Llanura (Cerca del río/puente)', era: 'both', night: false, hint: 'En una cueva/roca cerca del río o entrada a Zora.' },
+      { id: 'gs_051', cat: 'skulltulas', subcat: 'Llanura de Hyrule y Rancho (4)', name: 'Skulltula #051 - Rancho Lon Lon (Árbol)', era: 'child', night: true, hint: 'De noche, choca contra el árbol junto al corral de edificios del Rancho Lon Lon.' },
+      { id: 'gs_052', cat: 'skulltulas', subcat: 'Llanura de Hyrule y Rancho (4)', name: 'Skulltula #052 - Rancho Lon Lon (Pared trasera)', era: 'child', night: true, hint: 'De noche en la pared trasera del edificio principal del Rancho Lon Lon.' },
+
+      { id: 'gs_053', cat: 'skulltulas', subcat: 'Mercado y Castillo (2)', name: 'Skulltula #053 - Mercado (Guardia)', era: 'child', night: true, hint: 'De noche en el callejón de la Plaza del Mercado, choca contra el árbol/arbusto.' },
+      { id: 'gs_054', cat: 'skulltulas', subcat: 'Mercado y Castillo (2)', name: 'Skulltula #054 - Castillo de Hyrule (Árbol)', era: 'child', night: false, hint: 'Usa el tirachinas o choca contra el árbol en el camino al Castillo de Hyrule.' },
+
+      { id: 'gs_055', cat: 'skulltulas', subcat: 'Kakariko y Cementerio (6)', name: 'Skulltula #055 - Kakariko (Árbol)', era: 'child', night: false, hint: 'Choca contra el árbol cerca de la entrada de Kakariko.' },
+      { id: 'gs_056', cat: 'skulltulas', subcat: 'Kakariko y Cementerio (6)', name: 'Skulltula #056 - Kakariko (Torre de vigilancia)', era: 'child', night: true, hint: 'De noche sube a la torre de vigilancia en Kakariko.' },
+      { id: 'gs_057', cat: 'skulltulas', subcat: 'Kakariko y Cementerio (6)', name: 'Skulltula #057 - Kakariko (Casa en construcción)', era: 'child', night: true, hint: 'De noche en la pared de la casa en construcción en Kakariko.' },
+      { id: 'gs_058', cat: 'skulltulas', subcat: 'Kakariko y Cementerio (6)', name: 'Skulltula #058 - Kakariko (Casa de Skulltulas)', era: 'child', night: true, hint: 'De noche en la pared de la casa de la familia maldita en Kakariko.' },
+      { id: 'gs_059', cat: 'skulltulas', subcat: 'Kakariko y Cementerio (6)', name: 'Skulltula #059 - Kakariko (Judía)', era: 'adult', night: false, hint: 'Planta una Judía Mágica de niño cerca del cementerio/casa y recógela de adulto.' },
+      { id: 'gs_060', cat: 'skulltulas', subcat: 'Kakariko y Cementerio (6)', name: 'Skulltula #060 - Cementerio (Pared)', era: 'child', night: true, hint: 'De noche en la pared/árbol del Cementerio de Kakariko.' },
+
+      { id: 'gs_061', cat: 'skulltulas', subcat: 'Montaña de la Muerte y Goron (8)', name: 'Skulltula #061 - Montaña (Cueva de bombas)', era: 'child', night: false, hint: 'En la cueva con rocas/flores bomba de camino a la Montaña de la Muerte.' },
+      { id: 'gs_062', cat: 'skulltulas', subcat: 'Montaña de la Muerte y Goron (8)', name: 'Skulltula #062 - Montaña (Judía)', era: 'adult', night: false, hint: 'Planta una Judía Mágica de niño en la subida y recógela de adulto.' },
+      { id: 'gs_063', cat: 'skulltulas', subcat: 'Montaña de la Muerte y Goron (8)', name: 'Skulltula #063 - Ciudad Goron (Enrejado)', era: 'child', night: false, hint: 'En las rejas/paredes elevadas de Ciudad Goron usando el Bumerán.' },
+      { id: 'gs_064', cat: 'skulltulas', subcat: 'Montaña de la Muerte y Goron (8)', name: 'Skulltula #064 - Ciudad Goron (Cueva oculta)', era: 'adult', night: false, hint: 'Usa el Martillo Megatón en el suelo/roca en el piso inferior de Ciudad Goron.' },
+      { id: 'gs_065', cat: 'skulltulas', subcat: 'Montaña de la Muerte y Goron (8)', name: 'Skulltula #065 - Cráter (Judía)', era: 'adult', night: false, hint: 'Planta una Judía Mágica de niño en el Cráter y recógela de adulto.' },
+      { id: 'gs_066', cat: 'skulltulas', subcat: 'Montaña de la Muerte y Goron (8)', name: 'Skulltula #066 - Cráter (Cerca del warp)', era: 'adult', night: false, hint: 'En la pared/roca cerca de la zona del Bolero del Fuego.' },
+      { id: 'gs_067', cat: 'skulltulas', subcat: 'Montaña de la Muerte y Goron (8)', name: 'Skulltula #067 - Montaña (Pared superior)', era: 'adult', night: false, hint: 'Cerca de la cumbre / Gran Hada de la Montaña de la Muerte.' },
+      { id: 'gs_068', cat: 'skulltulas', subcat: 'Montaña de la Muerte y Goron (8)', name: 'Skulltula #068 - Ciudad Goron (Piso medio)', era: 'child', night: false, hint: 'En la repisa media de Ciudad Goron.' },
+
+      { id: 'gs_069', cat: 'skulltulas', subcat: 'Río, Dominio y Fuente Zora (8)', name: 'Skulltula #069 - Río Zora (Árbol)', era: 'child', night: false, hint: 'Choca contra el árbol en el Río Zora.' },
+      { id: 'gs_070', cat: 'skulltulas', subcat: 'Río, Dominio y Fuente Zora (8)', name: 'Skulltula #070 - Río Zora (Escalera 1)', era: 'child', night: true, hint: 'De noche en la pared/escalera del Río Zora.' },
+      { id: 'gs_071', cat: 'skulltulas', subcat: 'Río, Dominio y Fuente Zora (8)', name: 'Skulltula #071 - Río Zora (Escalera 2)', era: 'child', night: true, hint: 'De noche en la repisa elevada del Río Zora.' },
+      { id: 'gs_072', cat: 'skulltulas', subcat: 'Río, Dominio y Fuente Zora (8)', name: 'Skulltula #072 - Río Zora (Judía)', era: 'adult', night: false, hint: 'Planta una Judía Mágica de niño en el Río Zora y recógela de adulto.' },
+      { id: 'gs_073', cat: 'skulltulas', subcat: 'Río, Dominio y Fuente Zora (8)', name: 'Skulltula #073 - Dominio Zora (Cascada)', era: 'child', night: true, hint: 'De noche en la pared cerca de la cascada del Dominio Zora.' },
+      { id: 'gs_074', cat: 'skulltulas', subcat: 'Río, Dominio y Fuente Zora (8)', name: 'Skulltula #074 - Fuente Zora (Árbol)', era: 'child', night: false, hint: 'Choca contra el árbol en la Fuente Zora.' },
+      { id: 'gs_075', cat: 'skulltulas', subcat: 'Río, Dominio y Fuente Zora (8)', name: 'Skulltula #075 - Fuente Zora (Judía)', era: 'adult', night: false, hint: 'Planta una Judía Mágica de niño en la Fuente Zora y recógela de adulto.' },
+      { id: 'gs_076', cat: 'skulltulas', subcat: 'Río, Dominio y Fuente Zora (8)', name: 'Skulltula #076 - Fuente Zora (Pared alta)', era: 'adult', night: false, hint: 'Usa el Gancho Largo en la pared alta de la Fuente Zora.' },
+
+      { id: 'gs_077', cat: 'skulltulas', subcat: 'Lago de Hylia (5)', name: 'Skulltula #077 - Lago de Hylia (Judía)', era: 'adult', night: false, hint: 'Planta una Judía Mágica de niño junto al laboratorio y recógela de adulto.' },
+      { id: 'gs_078', cat: 'skulltulas', subcat: 'Lago de Hylia (5)', name: 'Skulltula #078 - Lago de Hylia (Árbol)', era: 'child', night: false, hint: 'Choca contra el árbol cerca de la orilla del Lago de Hylia.' },
+      { id: 'gs_079', cat: 'skulltulas', subcat: 'Lago de Hylia (5)', name: 'Skulltula #079 - Lago de Hylia (Laboratorio)', era: 'child', night: true, hint: 'De noche detrás/en la pared del laboratorio del Lago de Hylia.' },
+      { id: 'gs_080', cat: 'skulltulas', subcat: 'Lago de Hylia (5)', name: 'Skulltula #080 - Lago de Hylia (Isla)', era: 'adult', night: false, hint: 'En la pared/árbol de la isla del Lago de Hylia.' },
+      { id: 'gs_081', cat: 'skulltulas', subcat: 'Lago de Hylia (5)', name: 'Skulltula #081 - Lago de Hylia (Estanque)', era: 'child', night: true, hint: 'De noche en la pared/zona del estanque de pesca.' },
+
+      { id: 'gs_082', cat: 'skulltulas', subcat: 'Valle Gerudo, Fortaleza y Coloso (6)', name: 'Skulltula #082 - Valle Gerudo (Judía)', era: 'adult', night: false, hint: 'Planta una Judía Mágica de niño cerca del río del Valle Gerudo y recógela de adulto.' },
+      { id: 'gs_083', cat: 'skulltulas', subcat: 'Valle Gerudo, Fortaleza y Coloso (6)', name: 'Skulltula #083 - Valle Gerudo (Pilar)', era: 'adult', night: false, hint: 'Usa el Gancho Largo en la estructura/pilar del Valle Gerudo.' },
+      { id: 'gs_084', cat: 'skulltulas', subcat: 'Valle Gerudo, Fortaleza y Coloso (6)', name: 'Skulltula #084 - Fortaleza Gerudo (Pared)', era: 'adult', night: false, hint: 'En la pared exterior/enredaderas de la Fortaleza Gerudo.' },
+      { id: 'gs_085', cat: 'skulltulas', subcat: 'Valle Gerudo, Fortaleza y Coloso (6)', name: 'Skulltula #085 - Fortaleza Gerudo (Tejado)', era: 'adult', night: false, hint: 'En lo alto de una estructura en la Fortaleza Gerudo.' },
+      { id: 'gs_086', cat: 'skulltulas', subcat: 'Valle Gerudo, Fortaleza y Coloso (6)', name: 'Skulltula #086 - Coloso del Desierto (Judía)', era: 'adult', night: false, hint: 'Planta una Judía Mágica de niño en el Coloso y recógela de adulto.' },
+      { id: 'gs_087', cat: 'skulltulas', subcat: 'Valle Gerudo, Fortaleza y Coloso (6)', name: 'Skulltula #087 - Coloso del Desierto (Árbol)', era: 'child', night: true, hint: 'De noche, choca contra el árbol en el Coloso del Desierto.' },
+
+      { id: 'gs_088', cat: 'skulltulas', subcat: 'Skulltulas Extra / Finales (13)', name: 'Skulltula #088 - Coloso del Desierto (Gran Hada)', era: 'adult', night: false, hint: 'Cerca de la zona de la Gran Hada en el Coloso del Desierto.' },
+      { id: 'gs_089', cat: 'skulltulas', subcat: 'Skulltulas Extra / Finales (13)', name: 'Skulltula #089 - Kakariko (Pared tras gallinero)', era: 'child', night: true, hint: 'De noche en la pared detrás del gallinero en Kakariko.' },
+      { id: 'gs_090', cat: 'skulltulas', subcat: 'Skulltulas Extra / Finales (13)', name: 'Skulltula #090 - Llanura de Hyrule (Roca este)', era: 'adult', night: false, hint: 'Usa el Martillo Megatón en la roca del sector este de la Llanura.' },
+      { id: 'gs_091', cat: 'skulltulas', subcat: 'Skulltulas Extra / Finales (13)', name: 'Skulltula #091 - Llanura de Hyrule (Roca oeste)', era: 'adult', night: false, hint: 'Usa el Martillo Megatón en la roca del sector oeste de la Llanura.' },
+      { id: 'gs_092', cat: 'skulltulas', subcat: 'Skulltulas Extra / Finales (13)', name: 'Skulltula #092 - Bosque Perdido (Entrada)', era: 'child', night: false, hint: 'En la pared/tronco cerca de la entrada del Bosque Perdido.' },
+      { id: 'gs_093', cat: 'skulltulas', subcat: 'Skulltulas Extra / Finales (13)', name: 'Skulltula #093 - Pradera Sagrada (Entrada)', era: 'adult', night: false, hint: 'En la pared/enredaderas cerca de la Pradera Sagrada.' },
+      { id: 'gs_094', cat: 'skulltulas', subcat: 'Skulltulas Extra / Finales (13)', name: 'Skulltula #094 - Montaña (Cerca de Dodongos)', era: 'child', night: false, hint: 'En la pared/roca cerca de la entrada de la Cueva de los Dodongos.' },
+      { id: 'gs_095', cat: 'skulltulas', subcat: 'Skulltulas Extra / Finales (13)', name: 'Skulltula #095 - Cráter (Borde superior)', era: 'adult', night: false, hint: 'En el borde superior del Cráter de la Montaña de la Muerte.' },
+      { id: 'gs_096', cat: 'skulltulas', subcat: 'Skulltulas Extra / Finales (13)', name: 'Skulltula #096 - Río Zora (Cerca de cascada)', era: 'adult', night: false, hint: 'En la zona elevada cerca de la cascada del Río Zora.' },
+      { id: 'gs_097', cat: 'skulltulas', subcat: 'Skulltulas Extra / Finales (13)', name: 'Skulltula #097 - Fuente Zora (Cerca de Jabu)', era: 'child', night: false, hint: 'En la pared/zona cerca de la entrada a Jabu-Jabu.' },
+      { id: 'gs_098', cat: 'skulltulas', subcat: 'Skulltulas Extra / Finales (13)', name: 'Skulltula #098 - Lago de Hylia (Muelle)', era: 'child', night: true, hint: 'De noche cerca del muelle/casa del Lago de Hylia.' },
+      { id: 'gs_099', cat: 'skulltulas', subcat: 'Skulltulas Extra / Finales (13)', name: 'Skulltula #099 - Valle Gerudo (Cerca de fortaleza)', era: 'adult', night: false, hint: 'En la pared cerca de la entrada a la Fortaleza Gerudo.' },
+      { id: 'gs_100', cat: 'skulltulas', subcat: 'Skulltulas Extra / Finales (13)', name: 'Skulltula #100 - Castillo de Ganon (Exterior)', era: 'adult', night: false, hint: 'En el exterior/puente del Castillo de Ganon antes de entrar a la torre.' },
+    ];
+
+    // =========================================================================
+    // ZONAS DEL EXTERIOR (MAPA REGIONAL TIPO GUÍAS NINTENDO)
+    // =========================================================================
+    const EXTERIOR_ZONES = [
+      {
+        id: 'ext_hyrule_field',
+        name: 'Llanura de Hyrule (Centro)',
+        subtitle: 'Conexión central · Mercado, Rancho, Río Zora y Lago',
+        sections: [
+          {
+            id: 'sec_hf_central',
+            name: 'Campo Central y Camino al Castillo',
+            exits: 'Norte: Mercado / Castillo · Sur: Lago de Hylia · Este: Río Zora · Oeste: Rancho Lon Lon',
+            shape: 'roundedRect',
+            coords: { x: 18, y: 16, w: 64, h: 68 },
+            doors: [
+              { x: 50, y: 16, label: 'Plaza del Mercado' },
+              { x: 18, y: 48, label: 'Rancho Lon Lon' },
+              { x: 82, y: 38, label: 'Río Zora' },
+              { x: 52, y: 84, label: 'Lago de Hylia' }
+            ]
+          },
+          {
+            id: 'sec_hf_ruins',
+            name: 'Ruinas y Foso de Piedra',
+            exits: 'Conexión desde Campo Central',
+            shape: 'octagon',
+            coords: { x: 26, y: 26, w: 48, h: 48 },
+            doors: [
+              { x: 50, y: 26, label: 'Paso al Campo' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'ext_kokiri_forest',
+        name: 'Bosque Kokiri, Perdido y Pradera',
+        subtitle: 'Sur · Hogar de Link, Laberinto Perdido y Pradera Sagrada',
+        sections: [
+          {
+            id: 'sec_kf_village',
+            name: 'Aldea Kokiri y Casa del Árbol Deku',
+            exits: 'Norte: Bosque Perdido · Este: Entrada del Gran Árbol Deku',
+            shape: 'roundedRect',
+            coords: { x: 16, y: 20, w: 68, h: 62 },
+            doors: [
+              { x: 50, y: 20, label: 'Bosque Perdido' },
+              { x: 84, y: 44, label: 'Gran Árbol Deku' }
+            ]
+          },
+          {
+            id: 'sec_kf_lost_woods',
+            name: 'Sendero del Bosque Perdido',
+            exits: 'Sur: Aldea Kokiri · Norte: Pradera Sagrada · Laterales: Zora / Goron',
+            shape: 'cross',
+            coords: { x: 22, y: 18, w: 56, h: 64 },
+            doors: [
+              { x: 50, y: 82, label: 'Aldea Kokiri' },
+              { x: 50, y: 18, label: 'Pradera Sagrada' },
+              { x: 22, y: 50, label: 'Atajo Zora' },
+              { x: 78, y: 50, label: 'Atajo Goron' }
+            ]
+          },
+          {
+            id: 'sec_kf_sacred_meadow',
+            name: 'Pradera Sagrada del Bosque',
+            exits: 'Sur: Bosque Perdido · Fondo: Templo del Bosque',
+            shape: 'arch',
+            coords: { x: 24, y: 16, w: 52, h: 68 },
+            doors: [
+              { x: 50, y: 84, label: 'Bosque Perdido' },
+              { x: 50, y: 16, label: 'Templo del Bosque' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'ext_market_castle_ranch',
+        name: 'Plaza del Mercado, Castillo y Rancho',
+        subtitle: 'Norte y Oeste · Tiendas, Templo del Tiempo, Castillo y Lon Lon',
+        sections: [
+          {
+            id: 'sec_mc_market',
+            name: 'Plaza del Mercado y Tiendas',
+            exits: 'Norte: Templo del Tiempo y Castillo · Sur: Llanura de Hyrule',
+            shape: 'octagon',
+            coords: { x: 18, y: 22, w: 64, h: 58 },
+            doors: [
+              { x: 50, y: 80, label: 'Llanura de Hyrule' },
+              { x: 50, y: 22, label: 'Templo del Tiempo / Castillo' }
+            ]
+          },
+          {
+            id: 'sec_mc_temple_castle',
+            name: 'Templo del Tiempo y Jardines del Castillo',
+            exits: 'Sur: Plaza del Mercado',
+            shape: 'arch',
+            coords: { x: 22, y: 16, w: 56, h: 66 },
+            doors: [
+              { x: 50, y: 82, label: 'Plaza del Mercado' }
+            ]
+          },
+          {
+            id: 'sec_mc_lon_lon',
+            name: 'Rancho Lon Lon y Corrales',
+            exits: 'Este: Llanura de Hyrule',
+            shape: 'lShape',
+            coords: { x: 16, y: 20, w: 68, h: 62 },
+            doors: [
+              { x: 84, y: 52, label: 'Llanura de Hyrule' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'ext_kakariko_death_mountain',
+        name: 'Kakariko, Cementerio y Montaña Muerte',
+        subtitle: 'Noreste · Aldea, Pozo, Cementerio, Ciudad Goron y Cráter',
+        sections: [
+          {
+            id: 'sec_kd_kakariko',
+            name: 'Aldea Kakariko y Molino',
+            exits: 'Oeste: Llanura · Norte: Montaña de la Muerte · Este: Cementerio',
+            shape: 'roundedRect',
+            coords: { x: 16, y: 20, w: 68, h: 62 },
+            doors: [
+              { x: 16, y: 52, label: 'Llanura de Hyrule' },
+              { x: 52, y: 20, label: 'Montaña de la Muerte' },
+              { x: 84, y: 46, label: 'Cementerio' }
+            ]
+          },
+          {
+            id: 'sec_kd_graveyard',
+            name: 'Cementerio de Kakariko',
+            exits: 'Oeste: Aldea Kakariko · Fondo: Tumba Real',
+            shape: 'arch',
+            coords: { x: 22, y: 18, w: 56, h: 66 },
+            doors: [
+              { x: 22, y: 52, label: 'Aldea Kakariko' },
+              { x: 50, y: 18, label: 'Tumba Real / Canción' }
+            ]
+          },
+          {
+            id: 'sec_kd_dm_trail',
+            name: 'Sendero de la Montaña de la Muerte',
+            exits: 'Sur: Kakariko · Norte: Cueva Dodongos y Ciudad Goron · Cumbre: Cráter',
+            shape: 'lShape',
+            coords: { x: 18, y: 16, w: 64, h: 68 },
+            doors: [
+              { x: 38, y: 84, label: 'Aldea Kakariko' },
+              { x: 82, y: 48, label: 'Ciudad Goron / Dodongos' },
+              { x: 50, y: 16, label: 'Cráter de la Montaña' }
+            ]
+          },
+          {
+            id: 'sec_kd_goron_crater',
+            name: 'Ciudad Goron y Cráter',
+            exits: 'Oeste: Sendero de la Montaña · Interior: Templo del Fuego',
+            shape: 'octagon',
+            coords: { x: 20, y: 20, w: 60, h: 60 },
+            doors: [
+              { x: 20, y: 50, label: 'Sendero Montaña' },
+              { x: 50, y: 20, label: 'Templo del Fuego' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'ext_zora_lake_gerudo',
+        name: 'Río/Fuente Zora, Lago Hylia y Gerudo',
+        subtitle: 'Sureste y Oeste · Dominio Zora, Jabu-Jabu, Lago y Desierto',
+        sections: [
+          {
+            id: 'sec_zg_zora',
+            name: 'Río Zora, Dominio Zora y Fuente Zora',
+            exits: 'Oeste: Llanura · Norte: Jabu-Jabu y Caverna de Hielo',
+            shape: 'lShape',
+            coords: { x: 16, y: 18, w: 68, h: 64 },
+            doors: [
+              { x: 16, y: 60, label: 'Llanura de Hyrule' },
+              { x: 54, y: 18, label: 'Fuente Zora / Jabu-Jabu' },
+              { x: 84, y: 34, label: 'Caverna de Hielo' }
+            ]
+          },
+          {
+            id: 'sec_zg_lake_hylia',
+            name: 'Lago de Hylia, Laboratorio e Isla',
+            exits: 'Norte: Llanura de Hyrule · Interior: Templo del Agua',
+            shape: 'octagon',
+            coords: { x: 18, y: 20, w: 64, h: 60 },
+            doors: [
+              { x: 50, y: 20, label: 'Llanura de Hyrule' },
+              { x: 50, y: 80, label: 'Templo del Agua' }
+            ]
+          },
+          {
+            id: 'sec_zg_gerudo_colossus',
+            name: 'Valle Gerudo, Fortaleza, Desierto y Coloso',
+            exits: 'Este: Llanura · Oeste: Fortaleza y Desierto Encantado · Sur: Coloso',
+            shape: 'cross',
+            coords: { x: 16, y: 18, w: 68, h: 64 },
+            doors: [
+              { x: 84, y: 48, label: 'Llanura de Hyrule' },
+              { x: 16, y: 48, label: 'Fortaleza Gerudo' },
+              { x: 50, y: 18, label: 'Desierto Encantado' },
+              { x: 50, y: 82, label: 'Coloso / Templo Espíritu' }
+            ]
+          }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 12 MAZMORRAS POR SECCIONES CONECTADAS POR PUERTAS Y FORMAS VARIADAS
+    // =========================================================================
+    const DUNGEON_MAPS = [
+      {
+        id: 'deku_tree',
+        name: 'Gran Árbol Deku',
+        era: 'Link Niño',
+        floors: [
+          {
+            id: 'deku_1f',
+            name: '1er Piso (PB)',
+            sections: [
+              { id: 'deku_s1', name: 'Entrada y Puente de Telaraña', exits: 'Norte: Sala Central · Este: Pasillo del Tirachinas', shape: 'arch', coords: { x: 24, y: 56, w: 52, h: 32 }, doors: [{ x: 50, y: 56, label: 'Sala Central' }, { x: 76, y: 70, label: 'Pasillo Tirachinas' }] },
+              { id: 'deku_s2', name: 'Sala Central del Tronco', exits: 'Sur: Entrada · Oeste: Sala del Compás · Este: Escalera', shape: 'octagon', coords: { x: 28, y: 18, w: 44, h: 34 }, doors: [{ x: 50, y: 52, label: 'Entrada' }, { x: 28, y: 35, label: 'Sala Compás' }, { x: 72, y: 35, label: 'Escalera' }] },
+              { id: 'deku_s3', name: 'Sala del Tirachinas y Compás', exits: 'Oeste: Sala Central', shape: 'lShape', coords: { x: 8, y: 20, w: 18, h: 34 }, doors: [{ x: 26, y: 35, label: 'Sala Central' }] },
+              { id: 'deku_s4', name: 'Pasillo Este y Escalera a 2F', exits: 'Oeste: Sala Central · Sur: Puente', shape: 'roundedRect', coords: { x: 74, y: 22, w: 18, h: 52 }, doors: [{ x: 74, y: 35, label: 'Sala Central' }, { x: 74, y: 70, label: 'Puente' }] }
+            ]
+          },
+          {
+            id: 'deku_2f',
+            name: '2do Piso',
+            sections: [
+              { id: 'deku_2f_s1', name: 'Balcón Superior y Antorchas', exits: 'Norte: Puerta de Reina Gohma', shape: 'arch', coords: { x: 26, y: 48, w: 48, h: 36 }, doors: [{ x: 50, y: 48, label: 'Puerta Jefe' }] },
+              { id: 'deku_2f_s2', name: 'Cámara de Reina Gohma', exits: 'Sur: Balcón Superior', shape: 'octagon', coords: { x: 28, y: 12, w: 44, h: 32 }, doors: [{ x: 50, y: 44, label: 'Balcón Superior' }] }
+            ]
+          },
+          {
+            id: 'deku_b1',
+            name: 'Sótano (B1)',
+            sections: [
+              { id: 'deku_b1_s1', name: 'Foso de Agua y Bloque', exits: 'Este: Túnel de Escaleras y Salida', shape: 'roundedRect', coords: { x: 14, y: 24, w: 40, h: 50 }, doors: [{ x: 54, y: 50, label: 'Túnel Escaleras' }] },
+              { id: 'deku_b1_s2', name: 'Túnel de Escaleras y Subida', exits: 'Oeste: Foso de Agua', shape: 'lShape', coords: { x: 56, y: 22, w: 30, h: 54 }, doors: [{ x: 56, y: 50, label: 'Foso de Agua' }] }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'dodongo_cavern',
+        name: 'Cueva de los Dodongos',
+        era: 'Link Niño',
+        floors: [
+          {
+            id: 'dod_1f',
+            name: '1er Piso (PB)',
+            sections: [
+              { id: 'dod_s1', name: 'Vestíbulo y Flores Bomba', exits: 'Norte: Sala Principal · Este: Sala de Bombas', shape: 'arch', coords: { x: 22, y: 58, w: 44, h: 30 }, doors: [{ x: 44, y: 58, label: 'Sala Principal' }, { x: 66, y: 72, label: 'Sala de Bombas' }] },
+              { id: 'dod_s2', name: 'Sala Principal y Puente', exits: 'Sur: Vestíbulo · Oeste: Lizalfos · Este: Escalera', shape: 'octagon', coords: { x: 26, y: 20, w: 46, h: 34 }, doors: [{ x: 44, y: 54, label: 'Vestíbulo' }, { x: 26, y: 36, label: 'Sala Lizalfos' }, { x: 72, y: 36, label: 'Escalera' }] },
+              { id: 'dod_s3', name: 'Sala Oeste de Lizalfos', exits: 'Este: Sala Principal', shape: 'roundedRect', coords: { x: 6, y: 22, w: 18, h: 32 }, doors: [{ x: 24, y: 36, label: 'Sala Principal' }] },
+              { id: 'dod_s4', name: 'Pasillo Este y Escalera Superior', exits: 'Oeste: Sala Principal · Sur: Sala de Bombas', shape: 'lShape', coords: { x: 74, y: 22, w: 18, h: 62 }, doors: [{ x: 74, y: 36, label: 'Sala Principal' }, { x: 74, y: 72, label: 'Sala de Bombas' }] }
+            ]
+          },
+          {
+            id: 'dod_2f',
+            name: '2do Piso (Cráneo y Jefe)',
+            sections: [
+              { id: 'dod_2f_s1', name: 'Puente Superior y Ojos del Cráneo', exits: 'Norte: Cámara de Rey Dodongo', shape: 'arch', coords: { x: 26, y: 48, w: 48, h: 36 }, doors: [{ x: 50, y: 48, label: 'Puerta Rey Dodongo' }] },
+              { id: 'dod_2f_s2', name: 'Cámara de Rey Dodongo', exits: 'Sur: Puente Superior', shape: 'octagon', coords: { x: 26, y: 12, w: 48, h: 32 }, doors: [{ x: 50, y: 44, label: 'Puente Superior' }] }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'jabu_jabu',
+        name: 'Tripa de Jabu-Jabu',
+        era: 'Link Niño',
+        floors: [
+          {
+            id: 'jabu_1f',
+            name: 'Interior Principal',
+            sections: [
+              { id: 'jabu_s1', name: 'Entrada y Pasillo de Burbujas', exits: 'Norte: Cámara Central · Este: Sala del Bumerán', shape: 'roundedRect', coords: { x: 18, y: 56, w: 46, h: 30 }, doors: [{ x: 42, y: 56, label: 'Cámara Central' }, { x: 64, y: 70, label: 'Sala Bumerán' }] },
+              { id: 'jabu_s2', name: 'Cámara Central y Tentáculos', exits: 'Sur: Entrada · Oeste: Sala Lateral · Norte: Barinade', shape: 'octagon', coords: { x: 26, y: 20, w: 46, h: 32 }, doors: [{ x: 42, y: 52, label: 'Entrada' }, { x: 26, y: 36, label: 'Sala Oeste' }, { x: 50, y: 20, label: 'Puerta Barinade' }] },
+              { id: 'jabu_s3', name: 'Sala del Bumerán y Oeste', exits: 'Oeste: Entrada / Central', shape: 'lShape', coords: { x: 66, y: 24, w: 26, h: 58 }, doors: [{ x: 66, y: 70, label: 'Entrada' }] },
+              { id: 'jabu_s4', name: 'Cámara de Barinade', exits: 'Sur: Cámara Central', shape: 'arch', coords: { x: 30, y: 8, w: 40, h: 11 }, doors: [{ x: 50, y: 19, label: 'Cámara Central' }] }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'forest_temple',
+        name: 'Templo del Bosque',
+        era: 'Link Adulto',
+        floors: [
+          {
+            id: 'for_1f',
+            name: '1er Piso (Patio y Pozo)',
+            sections: [
+              { id: 'for_s1', name: 'Vestíbulo y Lobos', exits: 'Norte: Patio Central · Este: Sala del Pozo', shape: 'arch', coords: { x: 22, y: 58, w: 44, h: 30 }, doors: [{ x: 44, y: 58, label: 'Patio Central' }, { x: 66, y: 72, label: 'Sala del Pozo' }] },
+              { id: 'for_s2', name: 'Patio Central y Escaleras', exits: 'Sur: Vestíbulo · Oeste: Patio Exterior · Este: Ala Este', shape: 'cross', coords: { x: 24, y: 20, w: 48, h: 34 }, doors: [{ x: 44, y: 54, label: 'Vestíbulo' }, { x: 24, y: 36, label: 'Patio Exterior' }, { x: 72, y: 36, label: 'Ala Este' }] },
+              { id: 'for_s3', name: 'Patio Exterior del Bosque', exits: 'Este: Patio Central', shape: 'roundedRect', coords: { x: 6, y: 22, w: 16, h: 32 }, doors: [{ x: 22, y: 36, label: 'Patio Central' }] },
+              { id: 'for_s4', name: 'Sala del Pozo y Ala Este', exits: 'Oeste: Vestíbulo / Patio', shape: 'lShape', coords: { x: 74, y: 22, w: 18, h: 62 }, doors: [{ x: 74, y: 72, label: 'Vestíbulo' }] }
+            ]
+          },
+          {
+            id: 'for_2f',
+            name: '2do Piso (Cuadros y Fantasma)',
+            sections: [
+              { id: 'for_2f_s1', name: 'Pasillo de Cuadros y Giratorio', exits: 'Norte: Antecámara de Phantom Ganon', shape: 'roundedRect', coords: { x: 24, y: 46, w: 52, h: 38 }, doors: [{ x: 50, y: 46, label: 'Antecámara Jefe' }] },
+              { id: 'for_2f_s2', name: 'Cámara de Phantom Ganon', exits: 'Sur: Pasillo de Cuadros', shape: 'octagon', coords: { x: 26, y: 10, w: 48, h: 32 }, doors: [{ x: 50, y: 42, label: 'Pasillo de Cuadros' }] }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'fire_temple',
+        name: 'Templo del Fuego',
+        era: 'Link Adulto',
+        floors: [
+          {
+            id: 'fire_1f',
+            name: '1er Piso (Lava y Gorones)',
+            sections: [
+              { id: 'fire_s1', name: 'Entrada y Primer Goron', exits: 'Norte: Sala de Lava · Este: Pasillo del Martillo', shape: 'arch', coords: { x: 22, y: 58, w: 44, h: 30 }, doors: [{ x: 44, y: 58, label: 'Sala de Lava' }, { x: 66, y: 72, label: 'Pasillo Martillo' }] },
+              { id: 'fire_s2', name: 'Sala Principal de Lava', exits: 'Sur: Entrada · Oeste: Bloque y Fuego · Este: Subida', shape: 'octagon', coords: { x: 26, y: 20, w: 46, h: 34 }, doors: [{ x: 44, y: 54, label: 'Entrada' }, { x: 26, y: 36, label: 'Sala Fuego' }, { x: 72, y: 36, label: 'Subida' }] },
+              { id: 'fire_s3', name: 'Sala Oeste de Fuego y Interruptores', exits: 'Este: Sala Principal', shape: 'roundedRect', coords: { x: 6, y: 22, w: 18, h: 32 }, doors: [{ x: 24, y: 36, label: 'Sala Principal' }] },
+              { id: 'fire_s4', name: 'Ala Este y Torre del Martillo', exits: 'Oeste: Sala Principal · Sur: Entrada', shape: 'lShape', coords: { x: 74, y: 22, w: 18, h: 62 }, doors: [{ x: 74, y: 72, label: 'Entrada' }] }
+            ]
+          },
+          {
+            id: 'fire_top',
+            name: 'Pisos Superiores y Volvagia',
+            sections: [
+              { id: 'fire_t_s1', name: 'Pilares y Plataformas Móviles', exits: 'Norte: Cámara de Volvagia', shape: 'roundedRect', coords: { x: 24, y: 48, w: 52, h: 36 }, doors: [{ x: 50, y: 48, label: 'Puerta Volvagia' }] },
+              { id: 'fire_t_s2', name: 'Cámara de Volvagia', exits: 'Sur: Pilares', shape: 'octagon', coords: { x: 26, y: 12, w: 48, h: 32 }, doors: [{ x: 50, y: 44, label: 'Pilares' }] }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'water_temple',
+        name: 'Templo del Agua',
+        era: 'Link Adulto',
+        floors: [
+          {
+            id: 'wat_1f',
+            name: '1er Piso (Nivel Bajo)',
+            sections: [
+              { id: 'wat_s1', name: 'Entrada y Nivel de Agua 1', exits: 'Norte: Pilar Central · Este: Ala Este', shape: 'arch', coords: { x: 22, y: 58, w: 44, h: 30 }, doors: [{ x: 44, y: 58, label: 'Pilar Central' }, { x: 66, y: 72, label: 'Ala Este' }] },
+              { id: 'wat_s2', name: 'Pilar Central y Símbolo Trifuerza', exits: 'Sur: Entrada · Oeste: Ala Oeste · Norte: Morpha', shape: 'octagon', coords: { x: 26, y: 20, w: 46, h: 34 }, doors: [{ x: 44, y: 54, label: 'Entrada' }, { x: 26, y: 36, label: 'Ala Oeste' }, { x: 50, y: 20, label: 'Puerta Morpha' }] },
+              { id: 'wat_s3', name: 'Ala Oeste y Corrientes', exits: 'Este: Pilar Central', shape: 'lShape', coords: { x: 6, y: 20, w: 18, h: 36 }, doors: [{ x: 24, y: 36, label: 'Pilar Central' }] },
+              { id: 'wat_s4', name: 'Ala Este y Gancho Largo', exits: 'Oeste: Entrada / Central', shape: 'roundedRect', coords: { x: 74, y: 22, w: 18, h: 62 }, doors: [{ x: 74, y: 72, label: 'Entrada' }] }
+            ]
+          },
+          {
+            id: 'wat_2f',
+            name: '2do Piso (Nivel Medio y Alto)',
+            sections: [
+              { id: 'wat_2f_s1', name: 'Pasarela Media y Dark Link', exits: 'Norte: Cámara de Morpha', shape: 'roundedRect', coords: { x: 24, y: 48, w: 52, h: 36 }, doors: [{ x: 50, y: 48, label: 'Puerta Morpha' }] },
+              { id: 'wat_2f_s2', name: 'Cámara de Morpha', exits: 'Sur: Pasarela Media', shape: 'octagon', coords: { x: 26, y: 12, w: 48, h: 32 }, doors: [{ x: 50, y: 44, label: 'Pasarela Media' }] }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'kakariko_well',
+        name: 'Pozo de Kakariko',
+        era: 'Link Adulto',
+        floors: [
+          {
+            id: 'well_b1',
+            name: 'Subterráneo del Pozo',
+            sections: [
+              { id: 'well_s1', name: 'Sala Principal y Muros Falsos', exits: 'Norte: Sala de la Lupa · Este: Pasillo Lateral', shape: 'roundedRect', coords: { x: 20, y: 54, w: 46, h: 32 }, doors: [{ x: 44, y: 54, label: 'Sala Lupa' }, { x: 66, y: 68, label: 'Pasillo Lateral' }] },
+              { id: 'well_s2', name: 'Cámara de la Lupa de la Verdad', exits: 'Sur: Sala Principal', shape: 'octagon', coords: { x: 26, y: 14, w: 48, h: 34 }, doors: [{ x: 44, y: 48, label: 'Sala Principal' }] },
+              { id: 'well_s3', name: 'Pasillo Lateral de Llaves', exits: 'Oeste: Sala Principal', shape: 'lShape', coords: { x: 68, y: 22, w: 24, h: 60 }, doors: [{ x: 68, y: 68, label: 'Sala Principal' }] }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'shadow_temple',
+        name: 'Templo de las Sombras',
+        era: 'Link Adulto',
+        floors: [
+          {
+            id: 'shad_1f',
+            name: '1er Piso (Guillotinas y Cráneo)',
+            sections: [
+              { id: 'shad_s1', name: 'Entrada y Guillotinas', exits: 'Norte: Sala del Cráneo · Este: Tres Cofres', shape: 'arch', coords: { x: 22, y: 58, w: 44, h: 30 }, doors: [{ x: 44, y: 58, label: 'Sala Cráneo' }, { x: 66, y: 72, label: 'Tres Cofres' }] },
+              { id: 'shad_s2', name: 'Sala del Cráneo y Abismo', exits: 'Sur: Entrada · Norte: Muelle del Barco', shape: 'octagon', coords: { x: 26, y: 20, w: 46, h: 34 }, doors: [{ x: 44, y: 54, label: 'Entrada' }, { x: 50, y: 20, label: 'Barco Fantasma' }] },
+              { id: 'shad_s3', name: 'Sala de los Tres Cofres', exits: 'Oeste: Entrada', shape: 'roundedRect', coords: { x: 68, y: 24, w: 24, h: 58 }, doors: [{ x: 68, y: 72, label: 'Entrada' }] }
+            ]
+          },
+          {
+            id: 'shad_ship',
+            name: 'Barco Fantasma y Bongo Bongo',
+            sections: [
+              { id: 'shad_sh_s1', name: 'Cubierta del Barco Fantasma', exits: 'Norte: Cámara de Bongo Bongo', shape: 'roundedRect', coords: { x: 24, y: 48, w: 52, h: 36 }, doors: [{ x: 50, y: 48, label: 'Puerta Bongo Bongo' }] },
+              { id: 'shad_sh_s2', name: 'Cámara de Bongo Bongo', exits: 'Sur: Cubierta del Barco', shape: 'octagon', coords: { x: 26, y: 12, w: 48, h: 32 }, doors: [{ x: 50, y: 44, label: 'Cubierta del Barco' }] }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'spirit_temple',
+        name: 'Templo del Espíritu',
+        era: 'Niño y Adulto',
+        floors: [
+          {
+            id: 'spir_1f',
+            name: '1er Piso (Estatua y Alas)',
+            sections: [
+              { id: 'spir_s1', name: 'Vestíbulo de la Estatua Gigante', exits: 'Oeste: Ala de Link Niño · Este: Ala de Link Adulto', shape: 'arch', coords: { x: 24, y: 54, w: 52, h: 32 }, doors: [{ x: 24, y: 68, label: 'Ala Niño' }, { x: 76, y: 68, label: 'Ala Adulto' }] },
+              { id: 'spir_s2', name: 'Ala Izquierda (Link Niño)', exits: 'Este: Vestíbulo', shape: 'lShape', coords: { x: 6, y: 18, w: 18, h: 62 }, doors: [{ x: 24, y: 68, label: 'Vestíbulo' }] },
+              { id: 'spir_s3', name: 'Ala Derecha (Link Adulto)', exits: 'Oeste: Vestíbulo · Norte: Subida', shape: 'roundedRect', coords: { x: 76, y: 18, w: 18, h: 62 }, doors: [{ x: 76, y: 68, label: 'Vestíbulo' }] },
+              { id: 'spir_s4', name: 'Sala Central del Sol y Espejos', exits: 'Sur: Vestíbulo · Norte: Twinrova', shape: 'octagon', coords: { x: 28, y: 16, w: 44, h: 32 }, doors: [{ x: 50, y: 16, label: 'Puerta Twinrova' }] }
+            ]
+          },
+          {
+            id: 'spir_top',
+            name: 'Pisos Superiores y Twinrova',
+            sections: [
+              { id: 'spir_t_s1', name: 'Escalera de Espejos y Cuchillas', exits: 'Norte: Cámara de Twinrova', shape: 'roundedRect', coords: { x: 24, y: 48, w: 52, h: 36 }, doors: [{ x: 50, y: 48, label: 'Puerta Twinrova' }] },
+              { id: 'spir_t_s2', name: 'Cámara de Twinrova', exits: 'Sur: Escalera de Espejos', shape: 'octagon', coords: { x: 26, y: 12, w: 48, h: 32 }, doors: [{ x: 50, y: 44, label: 'Escalera de Espejos' }] }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'ice_cavern',
+        name: 'Caverna de Hielo',
+        era: 'Link Adulto',
+        floors: [
+          {
+            id: 'ice_1f',
+            name: 'Interior Helado',
+            sections: [
+              { id: 'ice_s1', name: 'Entrada y Pista de Hielo', exits: 'Norte: Sala de Bloques · Este: Botas de Hierro', shape: 'roundedRect', coords: { x: 18, y: 54, w: 46, h: 32 }, doors: [{ x: 42, y: 54, label: 'Sala de Bloques' }, { x: 64, y: 68, label: 'Botas de Hierro' }] },
+              { id: 'ice_s2', name: 'Sala de Cristales y Bloques', exits: 'Sur: Pista de Hielo', shape: 'octagon', coords: { x: 26, y: 16, w: 48, h: 32 }, doors: [{ x: 42, y: 48, label: 'Pista de Hielo' }] },
+              { id: 'ice_s3', name: 'Cámara de las Botas de Hierro', exits: 'Oeste: Pista de Hielo', shape: 'arch', coords: { x: 66, y: 24, w: 26, h: 56 }, doors: [{ x: 66, y: 68, label: 'Pista de Hielo' }] }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'gerudo_fortress',
+        name: 'Fortaleza Gerudo',
+        era: 'Link Adulto',
+        floors: [
+          {
+            id: 'ger_1f',
+            name: 'Patios y Celdas de Carpinteros',
+            sections: [
+              { id: 'ger_s1', name: 'Patio Principal y Guardias', exits: 'Norte: Celdas Superiores · Este: Campo de Tiro', shape: 'roundedRect', coords: { x: 18, y: 54, w: 46, h: 32 }, doors: [{ x: 42, y: 54, label: 'Celdas Superiores' }, { x: 64, y: 68, label: 'Campo de Tiro' }] },
+              { id: 'ger_s2', name: 'Celdas y Pasillos de Carpinteros', exits: 'Sur: Patio Principal', shape: 'cross', coords: { x: 22, y: 14, w: 52, h: 36 }, doors: [{ x: 42, y: 50, label: 'Patio Principal' }] },
+              { id: 'ger_s3', name: 'Zona de Entrenamiento y Tiro', exits: 'Oeste: Patio Principal', shape: 'lShape', coords: { x: 66, y: 22, w: 26, h: 60 }, doors: [{ x: 66, y: 68, label: 'Patio Principal' }] }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'ganon_castle',
+        name: 'Castillo de Ganon',
+        era: 'Link Adulto',
+        floors: [
+          {
+            id: 'gan_1f',
+            name: 'Barreras y Torre Final',
+            sections: [
+              { id: 'gan_s1', name: 'Vestíbulo y 6 Barreras Mágicas', exits: 'Norte: Escalera de la Torre de Ganon', shape: 'octagon', coords: { x: 22, y: 48, w: 56, h: 36 }, doors: [{ x: 50, y: 48, label: 'Escalera Torre' }] },
+              { id: 'gan_s2', name: 'Torre de Ganon y Ascenso Final', exits: 'Sur: Vestíbulo de Barreras', shape: 'arch', coords: { x: 26, y: 10, w: 48, h: 34 }, doors: [{ x: 50, y: 44, label: 'Vestíbulo Barreras' }] }
+            ]
+          }
+        ]
+      }
+    ];
+
+    const PIN_TYPES = {
+      key: { icon: '🔑', label: 'Llave', color: '#f59e0b' },
+      skull: { icon: '🕷️', label: 'Skulltula', color: '#a855f7' },
+      heart: { icon: '❤️', label: 'Cofre / Pieza', color: '#ef4444' },
+      door: { icon: '🚪', label: 'Puerta / Atajo', color: '#38bdf8' },
+      note: { icon: '⚠️', label: 'Nota / Puzzle', color: '#10b981' }
+    };
+
+    // =========================================================================
+    // ESTADO Y PERSISTENCIA (LOCALSTORAGE)
+    // =========================================================================
+    const STORAGE_KEY = 'oot_100_tracker_state_v1';
+
+    let state = {
+      activeTab: 'resumen',
+      filter: 'all',
+      searchQuery: '',
+      completedIds: [],
+      revealedHints: [],
+      showCompletedInSolutions: false,
+      mapCategory: 'dungeons', // 'dungeons' | 'exterior'
+      selectedDungeonId: 'deku_tree',
+      selectedFloorId: 'deku_1f',
+      selectedSectionId: 'deku_s1',
+      selectedExteriorId: 'ext_hyrule_field',
+      selectedExteriorSectionId: 'sec_hf_central',
+      activePinType: 'note',
+      mapPins: {} // { [sectionId]: [ { id, x, y, type, text, resolved } ] }
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = {
+            ...state,
+            ...parsed,
+            completedIds: Array.isArray(parsed.completedIds) ? parsed.completedIds : [],
+            revealedHints: Array.isArray(parsed.revealedHints) ? parsed.revealedHints : [],
+            mapPins: parsed.mapPins && typeof parsed.mapPins === 'object' ? parsed.mapPins : {}
+          };
+        }
+      } catch (e) {
+        console.error('Error al cargar estado:', e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('Error al guardar estado:', e);
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toast-msg');
+      if (!toast || !toastMsg) return;
+      toastMsg.textContent = msg;
+      toast.classList.remove('opacity-0');
+      toast.classList.add('opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0');
+      }, 1800);
+    }
+
+    function openModal(title, bodyHtml) {
+      const overlay = document.getElementById('modal-overlay');
+      const mTitle = document.getElementById('modal-title');
+      const mBody = document.getElementById('modal-body');
+      if (!overlay || !mTitle || !mBody) return;
+      mTitle.textContent = title;
+      mBody.innerHTML = bodyHtml;
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+    }
+
+    function closeModal() {
+      const overlay = document.getElementById('modal-overlay');
+      if (!overlay) return;
+      overlay.classList.add('hidden');
+      overlay.classList.remove('flex');
+    }
+    window.closeModal = closeModal;
+
+    // =========================================================================
+    // NAVEGACIÓN, BÚSQUEDA Y FILTROS
+    // =========================================================================
+    function switchTab(tab) {
+      state.activeTab = tab;
+      saveState();
+      updateNavUI();
+      updateFilterUI();
+      renderApp();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    window.switchTab = switchTab;
+
+    function setFilter(filter) {
+      state.filter = filter;
+      saveState();
+      updateFilterUI();
+      renderApp();
+    }
+    window.setFilter = setFilter;
+
+    function clearSearch() {
+      state.searchQuery = '';
+      const input = document.getElementById('search-input');
+      const clearBtn = document.getElementById('clear-search');
+      if (input) input.value = '';
+      if (clearBtn) clearBtn.classList.add('hidden');
+      saveState();
+      renderApp();
+    }
+    window.clearSearch = clearSearch;
+
+    function toggleItem(id) {
+      const idx = state.completedIds.indexOf(id);
+      let nowDone = false;
+      if (idx === -1) {
+        state.completedIds.push(id);
+        nowDone = true;
+      } else {
+        state.completedIds.splice(idx, 1);
+      }
+      saveState();
+      updateHeaderStats();
+      renderApp();
+      showToast(nowDone ? '✓ Marcado como completado' : 'Marcado como pendiente');
+    }
+    window.toggleItem = toggleItem;
+
+    function toggleHintReveal(id) {
+      const idx = state.revealedHints.indexOf(id);
+      if (idx === -1) {
+        state.revealedHints.push(id);
+      } else {
+        state.revealedHints.splice(idx, 1);
+      }
+      saveState();
+      renderApp();
+    }
+    window.toggleHintReveal = toggleHintReveal;
+
+    function toggleSolutionsCompleted() {
+      state.showCompletedInSolutions = !state.showCompletedInSolutions;
+      saveState();
+      renderApp();
+    }
+    window.toggleSolutionsCompleted = toggleSolutionsCompleted;
+
+    function updateNavUI() {
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isActive = btn.getAttribute('data-tab') === state.activeTab;
+        btn.classList.toggle('text-hyrule-goldLight', isActive);
+        btn.classList.toggle('text-slate-400', !isActive);
+      });
+    }
+
+    function updateFilterUI() {
+      document.querySelectorAll('.filter-pill').forEach(pill => {
+        const f = pill.getAttribute('data-filter');
+        const active = state.filter === f;
+        pill.className = active
+          ? 'filter-pill shrink-0 px-3 py-1 rounded-full text-xs font-semibold transition border bg-hyrule-gold text-hyrule-bg border-hyrule-goldLight shadow'
+          : 'filter-pill shrink-0 px-3 py-1 rounded-full text-xs font-semibold transition border bg-hyrule-card text-slate-300 border-hyrule-border hover:border-hyrule-gold/50';
+      });
+    }
+
+    function updateHeaderStats() {
+      const total = GAME_DATA.length;
+      const done = state.completedIds.length;
+      const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+
+      const pctEl = document.getElementById('header-percent');
+      const countEl = document.getElementById('header-count');
+      const ringEl = document.getElementById('header-ring');
+
+      if (pctEl) pctEl.textContent = `${pct}%`;
+      if (countEl) countEl.textContent = `${done} / ${total}`;
+      if (ringEl) ringEl.setAttribute('stroke-dasharray', `${pct}, 100`);
+    }
+
+    function matchesFilters(item, options = {}) {
+      const isDone = state.completedIds.includes(item.id);
+      const q = (state.searchQuery || '').trim().toLowerCase();
+
+      if (options.category && item.cat !== options.category) return false;
+
+      if (q) {
+        const hay = `${item.name} ${item.subcat} ${item.hint || ''}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+
+      if (state.filter === 'pending' && isDone) return false;
+      if (state.filter === 'completed' && !isDone) return false;
+      if (state.filter === 'child' && item.era !== 'child' && item.era !== 'both') return false;
+      if (state.filter === 'adult' && item.era !== 'adult' && item.era !== 'both') return false;
+      if (state.filter === 'night' && !item.night) return false;
+
+      return true;
+    }
+
+    function getEraBadge(item) {
+      const badges = [];
+      if (item.era === 'child') badges.push('<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[10px] font-semibold">Niño</span>');
+      else if (item.era === 'adult') badges.push('<span class="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30 text-[10px] font-semibold">Adulto</span>');
+      else badges.push('<span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[10px] font-semibold">Ambos</span>');
+
+      if (item.night) {
+        badges.push('<span class="px-1.5 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 text-[10px] font-semibold">Noche 🌙</span>');
+      }
+      return badges.join('');
+    }
+
+    // =========================================================================
+    // RENDERIZADO DE PESTAÑAS PRINCIPALES
+    // =========================================================================
+    function renderChecklistCategory(categoryKey, titleLabel) {
+      const filtered = GAME_DATA.filter(item => matchesFilters(item, { category: categoryKey }));
+      const catAll = GAME_DATA.filter(item => item.cat === categoryKey);
+      const catDone = catAll.filter(item => state.completedIds.includes(item.id)).length;
+
+      if (filtered.length === 0) {
+        return `
+          <div class="bg-hyrule-card border border-hyrule-border rounded-2xl p-6 text-center space-y-2">
+            <div class="text-2xl">🔍</div>
+            <p class="font-semibold text-slate-200 text-sm">No hay elementos en ${titleLabel} con este filtro</p>
+            <p class="text-xs text-slate-400">Cambia el filtro superior o limpia la búsqueda.</p>
+          </div>
+        `;
+      }
+
+      const groups = {};
+      filtered.forEach(item => {
+        if (!groups[item.subcat]) groups[item.subcat] = [];
+        groups[item.subcat].push(item);
+      });
+
+      const headerCard = `
+        <div class="bg-hyrule-card border border-hyrule-border rounded-2xl p-3.5 flex items-center justify-between">
+          <div>
+            <h2 class="font-serif font-bold text-sm sm:text-base text-hyrule-goldLight">${titleLabel}</h2>
+            <p class="text-xs text-slate-400">Mostrando ${filtered.length} · Completados: ${catDone} / ${catAll.length}</p>
+          </div>
+          <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-hyrule-bg border border-hyrule-border text-hyrule-goldLight">
+            ${catAll.length > 0 ? Math.round((catDone / catAll.length) * 100) : 0}%
+          </span>
+        </div>
+      `;
+
+      const groupHtml = Object.entries(groups).map(([subcat, items]) => {
+        const subDone = items.filter(i => state.completedIds.includes(i.id)).length;
+        const rows = items.map(item => {
+          const done = state.completedIds.includes(item.id);
+          return `
+            <button
+              onclick="toggleItem('${item.id}')"
+              class="w-full text-left flex items-center gap-3 p-3 rounded-xl border transition ${
+                done
+                  ? 'bg-emerald-950/35 border-emerald-600/40 text-slate-300'
+                  : 'bg-hyrule-bg/70 border-hyrule-border/80 hover:border-hyrule-gold/50 text-slate-100'
+              }"
+            >
+              <div class="w-6 h-6 rounded-lg flex items-center justify-center shrink-0 border transition ${
+                done
+                  ? 'bg-hyrule-emerald border-hyrule-emerald text-hyrule-bg font-bold animate-pop'
+                  : 'border-slate-500 bg-transparent text-transparent'
+              }">
+                ✓
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="text-xs sm:text-sm font-semibold ${done ? 'line-through text-slate-400' : 'text-slate-100'} truncate">
+                  ${item.name}
+                </div>
+                <div class="flex flex-wrap items-center gap-1 mt-1">
+                  ${getEraBadge(item)}
+                </div>
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        return `
+          <div class="bg-hyrule-card border border-hyrule-border rounded-2xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2 border-b border-hyrule-border/70 pb-2">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-hyrule-gold">${subcat}</h3>
+              <span class="text-[11px] text-slate-400 font-semibold">${subDone}/${items.length}</span>
+            </div>
+            <div class="space-y-2">${rows}</div>
+          </div>
+        `;
+      }).join('');
+
+      return headerCard + groupHtml;
+    }
+
+    function renderResumen() {
+      const cats = [
+        { key: 'equipo', label: 'Equipo y Mejoras', tab: 'equipo', icon: '⚔️' },
+        { key: 'canciones', label: 'Melodías y Reliquias', tab: 'canciones', icon: '🎵' },
+        { key: 'corazones', label: 'Corazones (Jefes y Piezas)', tab: 'corazones', icon: '❤️' },
+        { key: 'skulltulas', label: 'Skulltulas Doradas (100)', tab: 'skulltulas', icon: '🕷️' }
+      ];
+
+      const total = GAME_DATA.length;
+      const done = state.completedIds.length;
+      const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+
+      const cardsHtml = cats.map(c => {
+        const list = GAME_DATA.filter(i => i.cat === c.key);
+        const cDone = list.filter(i => state.completedIds.includes(i.id)).length;
+        const cPct = list.length > 0 ? Math.round((cDone / list.length) * 100) : 0;
+        return `
+          <button onclick="switchTab('${c.tab}')" class="w-full text-left bg-hyrule-card hover:bg-hyrule-cardHover border border-hyrule-border rounded-2xl p-3.5 transition space-y-2">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <span class="text-xl">${c.icon}</span>
+                <div>
+                  <div class="text-sm font-bold text-slate-100">${c.label}</div>
+                  <div class="text-xs text-slate-400">${cDone} de ${list.length} completados</div>
+                </div>
+              </div>
+              <span class="text-xs font-bold text-hyrule-goldLight">${cPct}%</span>
+            </div>
+            <div class="w-full h-2 bg-hyrule-bg rounded-full overflow-hidden border border-hyrule-border/60">
+              <div class="h-full bg-hyrule-gold transition-all duration-300" style="width: ${cPct}%"></div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      // Si el filtro activo es 'completed' o hay búsqueda activa, mostramos también los ítems coincidentes
+      let extraFilteredHtml = '';
+      if (state.filter === 'completed' || (state.searchQuery && state.searchQuery.trim())) {
+        const matched = GAME_DATA.filter(item => matchesFilters(item));
+        extraFilteredHtml = `
+          <div class="bg-hyrule-card border border-hyrule-border rounded-2xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-hyrule-gold">Resultados Filtrados (${matched.length})</h3>
+            </div>
+            ${matched.length === 0 ? `<p class="text-xs text-slate-400 py-2">No hay coincidencias.</p>` : matched.map(item => {
+              const isDone = state.completedIds.includes(item.id);
+              return `
+                <button onclick="toggleItem('${item.id}')" class="w-full text-left flex items-center gap-3 p-2.5 rounded-xl bg-hyrule-bg border border-hyrule-border">
+                  <span class="w-5 h-5 rounded flex items-center justify-center text-xs font-bold ${isDone ? 'bg-hyrule-emerald text-hyrule-bg' : 'border border-slate-500 text-transparent'}">✓</span>
+                  <div class="min-w-0 flex-1">
+                    <div class="text-xs font-semibold ${isDone ? 'line-through text-slate-400' : 'text-slate-100'} truncate">${item.name}</div>
+                    <div class="text-[10px] text-slate-400">${item.subcat}</div>
+                  </div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+
+      return `
+        <div class="bg-gradient-to-br from-[#122920] to-[#0b1914] border border-hyrule-gold/40 rounded-2xl p-4 shadow-lg space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-[11px] uppercase tracking-wider font-bold text-hyrule-gold">Progreso General</span>
+              <h2 class="font-serif text-xl font-extrabold text-hyrule-goldLight">${pct}% Completado</h2>
+            </div>
+            <div class="text-right">
+              <div class="text-sm font-bold text-slate-100">${done} / ${total}</div>
+              <div class="text-[11px] text-slate-400">Objetivos totales</div>
+            </div>
+          </div>
+          <div class="w-full h-3 bg-hyrule-bg rounded-full overflow-hidden border border-hyrule-border">
+            <div class="h-full bg-gradient-to-r from-hyrule-emerald via-hyrule-gold to-hyrule-goldLight transition-all duration-500" style="width: ${pct}%"></div>
+          </div>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button onclick="switchTab('soluciones')" class="px-3 py-1.5 rounded-xl bg-hyrule-gold text-hyrule-bg font-bold text-xs shadow">💡 Ver Soluciones</button>
+            <button onclick="switchTab('mapa')" class="px-3 py-1.5 rounded-xl bg-hyrule-card border border-hyrule-border text-hyrule-goldLight font-semibold text-xs">🗺️ Abrir Mapas y Notas</button>
+            <button onclick="openBackupModal()" class="px-3 py-1.5 rounded-xl bg-hyrule-bg border border-hyrule-border text-slate-300 font-semibold text-xs">💾 Respaldo / Reiniciar</button>
+          </div>
+        </div>
+        ${extraFilteredHtml}
+        <div class="space-y-2.5">${cardsHtml}</div>
+      `;
+    }
+
+    function renderSoluciones() {
+      const items = GAME_DATA.filter(item => {
+        const isDone = state.completedIds.includes(item.id);
+        if (!state.showCompletedInSolutions && isDone) return false;
+        return matchesFilters(item);
+      });
+
+      const pendingTotal = GAME_DATA.filter(i => !state.completedIds.includes(i.id)).length;
+
+      const headerHtml = `
+        <div class="bg-hyrule-card border border-hyrule-border rounded-2xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="font-serif font-bold text-sm sm:text-base text-hyrule-goldLight">Guía de Soluciones</h2>
+              <p class="text-xs text-slate-400">Pendientes por conseguir: <strong class="text-hyrule-goldLight">${pendingTotal}</strong> · Mostrando ${items.length}</p>
+            </div>
+            <button
+              onclick="toggleSolutionsCompleted()"
+              class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${
+                state.showCompletedInSolutions
+                  ? 'bg-hyrule-gold text-hyrule-bg border-hyrule-goldLight'
+                  : 'bg-hyrule-bg text-slate-300 border-hyrule-border'
+              }"
+            >
+              ${state.showCompletedInSolutions ? 'Ocultar hechos' : 'Incluir hechos'}
+            </button>
+          </div>
+        </div>
+      `;
+
+      if (items.length === 0) {
+        return headerHtml + `
+          <div class="bg-hyrule-card border border-hyrule-border rounded-2xl p-6 text-center space-y-2">
+            <div class="text-2xl">🏆</div>
+            <p class="text-sm font-bold text-hyrule-goldLight">¡No hay soluciones pendientes con este filtro!</p>
+          </div>
+        `;
+      }
+
+      const cards = items.map(item => {
+        const isDone = state.completedIds.includes(item.id);
+        const revealed = state.revealedHints.includes(item.id);
+        return `
+          <div class="bg-hyrule-card border border-hyrule-border rounded-2xl p-3.5 space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-xs sm:text-sm font-bold ${isDone ? 'line-through text-slate-400' : 'text-slate-100'}">${item.name}</div>
+                <div class="text-[11px] text-slate-400">${item.subcat}</div>
+                <div class="flex flex-wrap gap-1 mt-1">${getEraBadge(item)}</div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button
+                  onclick="toggleHintReveal('${item.id}')"
+                  class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-hyrule-bg border border-hyrule-gold/40 text-hyrule-goldLight hover:bg-hyrule-gold/15 transition"
+                >
+                  ${revealed ? '🙈 Ocultar' : '👁️ Ver pista'}
+                </button>
+                <button
+                  onclick="toggleItem('${item.id}')"
+                  class="px-2.5 py-1.5 rounded-xl text-xs font-bold border transition ${
+                    isDone
+                      ? 'bg-hyrule-emerald text-hyrule-bg border-hyrule-emerald'
+                      : 'bg-hyrule-bg text-slate-300 border-hyrule-border'
+                  }"
+                >
+                  ${isDone ? '✓' : 'Marcar'}
+                </button>
+              </div>
+            </div>
+            ${
+              revealed
+                ? `<div class="p-3 rounded-xl bg-hyrule-bg/90 border border-hyrule-gold/30 text-xs text-slate-200 leading-relaxed">${item.hint}</div>`
+                : ''
+            }
+          </div>
+        `;
+      }).join('');
+
+      return headerHtml + `<div class="space-y-2.5">${cards}</div>`;
+    }
+
+    // =========================================================================
+    // SECCIÓN DE MAPAS (MAZMORRAS + ZONAS DEL EXTERIOR + MARCADORES)
+    // =========================================================================
+    function getActiveMapContext() {
+      if (state.mapCategory === 'exterior') {
+        const zone = EXTERIOR_ZONES.find(z => z.id === state.selectedExteriorId) || EXTERIOR_ZONES[0];
+        const section = zone.sections.find(s => s.id === state.selectedExteriorSectionId) || zone.sections[0];
+        return {
+          mode: 'exterior',
+          container: zone,
+          floor: null,
+          section,
+          sectionsList: zone.sections
+        };
+      }
+
+      const dungeon = DUNGEON_MAPS.find(d => d.id === state.selectedDungeonId) || DUNGEON_MAPS[0];
+      const floor = dungeon.floors.find(f => f.id === state.selectedFloorId) || dungeon.floors[0];
+      const section = floor.sections.find(s => s.id === state.selectedSectionId) || floor.sections[0];
+      return {
+        mode: 'dungeon',
+        container: dungeon,
+        floor,
+        section,
+        sectionsList: floor.sections
+      };
+    }
+
+    function setMapCategory(cat) {
+      state.mapCategory = cat;
+      if (cat === 'exterior') {
+        const zone = EXTERIOR_ZONES.find(z => z.id === state.selectedExteriorId) || EXTERIOR_ZONES[0];
+        state.selectedExteriorId = zone.id;
+        state.selectedExteriorSectionId = zone.sections[0].id;
+      } else {
+        const d = DUNGEON_MAPS.find(x => x.id === state.selectedDungeonId) || DUNGEON_MAPS[0];
+        state.selectedDungeonId = d.id;
+        state.selectedFloorId = d.floors[0].id;
+        state.selectedSectionId = d.floors[0].sections[0].id;
+      }
+      saveState();
+      renderApp();
+    }
+    window.setMapCategory = setMapCategory;
+
+    function selectDungeon(id) {
+      const d = DUNGEON_MAPS.find(x => x.id === id) || DUNGEON_MAPS[0];
+      state.selectedDungeonId = d.id;
+      state.selectedFloorId = d.floors[0].id;
+      state.selectedSectionId = d.floors[0].sections[0].id;
+      saveState();
+      renderApp();
+    }
+    window.selectDungeon = selectDungeon;
+
+    function selectFloor(floorId) {
+      const d = DUNGEON_MAPS.find(x => x.id === state.selectedDungeonId) || DUNGEON_MAPS[0];
+      const f = d.floors.find(x => x.id === floorId) || d.floors[0];
+      state.selectedFloorId = f.id;
+      state.selectedSectionId = f.sections[0].id;
+      saveState();
+      renderApp();
+    }
+    window.selectFloor = selectFloor;
+
+    function selectSection(sectionId) {
+      if (state.mapCategory === 'exterior') {
+        state.selectedExteriorSectionId = sectionId;
+      } else {
+        state.selectedSectionId = sectionId;
+      }
+      saveState();
+      renderApp();
+    }
+    window.selectSection = selectSection;
+
+    function selectExteriorZone(zoneId) {
+      const z = EXTERIOR_ZONES.find(x => x.id === zoneId) || EXTERIOR_ZONES[0];
+      state.selectedExteriorId = z.id;
+      state.selectedExteriorSectionId = z.sections[0].id;
+      saveState();
+      renderApp();
+    }
+    window.selectExteriorZone = selectExteriorZone;
+
+    function selectPinType(type) {
+      state.activePinType = type;
+      saveState();
+      renderApp();
+    }
+    window.selectPinType = selectPinType;
+
+    function renderRoomShapeSvg(sec, isActive) {
+      const { x, y, w, h } = sec.coords;
+      const stroke = isActive ? '#f3d36b' : '#38bdf8';
+      const fill = isActive ? 'rgba(212, 175, 55, 0.22)' : 'rgba(15, 33, 26, 0.85)';
+      const sw = isActive ? '2.4' : '1.6';
+
+      if (sec.shape === 'octagon') {
+        const cut = Math.min(w, h) * 0.22;
+        const pts = [
+          `${x + cut},${y}`,
+          `${x + w - cut},${y}`,
+          `${x + w},${y + cut}`,
+          `${x + w},${y + h - cut}`,
+          `${x + w - cut},${y + h}`,
+          `${x + cut},${y + h}`,
+          `${x},${y + h - cut}`,
+          `${x},${y + cut}`
+        ].join(' ');
+        return `<polygon points="${pts}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+      }
+
+      if (sec.shape === 'arch') {
+        const r = Math.min(w * 0.45, h * 0.35);
+        const d = `M ${x},${y + h} L ${x},${y + r} A ${r},${r} 0 0,1 ${x + w},${y + r} L ${x + w},${y + h} Z`;
+        return `<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+      }
+
+      if (sec.shape === 'cross') {
+        const cw = w * 0.32;
+        const ch = h * 0.32;
+        const d = `M ${x + cw},${y} L ${x + w - cw},${y} L ${x + w - cw},${y + ch} L ${x + w},${y + ch} L ${x + w},${y + h - ch} L ${x + w - cw},${y + h - ch} L ${x + w - cw},${y + h} L ${x + cw},${y + h} L ${x + cw},${y + h - ch} L ${x},${y + h - ch} L ${x},${y + ch} L ${x + cw},${y + ch} Z`;
+        return `<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+      }
+
+      if (sec.shape === 'lShape') {
+        const d = `M ${x},${y} L ${x + w * 0.62},${y} L ${x + w * 0.62},${y + h * 0.58} L ${x + w},${y + h * 0.58} L ${x + w},${y + h} L ${x},${y + h} Z`;
+        return `<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+      }
+
+      return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+    }
+
+    function renderMapa() {
+      const ctx = getActiveMapContext();
+      const currentPins = state.mapPins[ctx.section.id] || [];
+
+      const categorySwitcher = `
+        <div class="grid grid-cols-2 gap-2 bg-hyrule-bg p-1 rounded-2xl border border-hyrule-border">
+          <button onclick="setMapCategory('dungeons')" class="py-2 rounded-xl text-xs font-bold transition ${state.mapCategory === 'dungeons' ? 'bg-hyrule-gold text-hyrule-bg shadow' : 'text-slate-300'}">
+            🏰 Mazmorras (12)
+          </button>
+          <button onclick="setMapCategory('exterior')" class="py-2 rounded-xl text-xs font-bold transition ${state.mapCategory === 'exterior' ? 'bg-hyrule-gold text-hyrule-bg shadow' : 'text-slate-300'}">
+            🌲 Zonas del Exterior
+          </button>
+        </div>
+      `;
+
+      let selectorHtml = '';
+      if (state.mapCategory === 'dungeons') {
+        const dungeonPills = DUNGEON_MAPS.map(d => {
+          const active = d.id === ctx.container.id;
+          return `<button onclick="selectDungeon('${d.id}')" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${active ? 'bg-hyrule-gold text-hyrule-bg border-hyrule-goldLight' : 'bg-hyrule-bg text-slate-300 border-hyrule-border'}">${d.name}</button>`;
+        }).join('');
+
+        const floorPills = ctx.container.floors.map(f => {
+          const active = f.id === ctx.floor.id;
+          return `<button onclick="selectFloor('${f.id}')" class="shrink-0 px-3 py-1 rounded-full text-xs font-bold border transition ${active ? 'bg-sky-400 text-slate-950 border-sky-200' : 'bg-hyrule-bg text-slate-300 border-hyrule-border'}">${f.name}</button>`;
+        }).join('');
+
+        selectorHtml = `
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-hyrule-goldLight">${ctx.container.name}</span>
+              <span class="text-[11px] text-slate-400">${ctx.container.era}</span>
+            </div>
+            <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">${dungeonPills}</div>
+            <div class="flex gap-1.5 overflow-x-auto no-scrollbar">${floorPills}</div>
+          </div>
+        `;
+      } else {
+        const zonePills = EXTERIOR_ZONES.map(z => {
+          const active = z.id === ctx.container.id;
+          return `<button onclick="selectExteriorZone('${z.id}')" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${active ? 'bg-hyrule-gold text-hyrule-bg border-hyrule-goldLight' : 'bg-hyrule-bg text-slate-300 border-hyrule-border'}">${z.name}</button>`;
+        }).join('');
+
+        selectorHtml = `
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-hyrule-goldLight">${ctx.container.name}</span>
+              <span class="text-[11px] text-slate-400">Guías Nintendo</span>
+            </div>
+            <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">${zonePills}</div>
+            <p class="text-[11px] text-slate-400">${ctx.container.subtitle}</p>
+          </div>
+        `;
+      }
+
+      const sectionPills = ctx.sectionsList.map(sec => {
+        const active = sec.id === ctx.section.id;
+        const pinCount = (state.mapPins[sec.id] || []).length;
+        return `
+          <button onclick="selectSection('${sec.id}')" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold border transition flex items-center gap-1.5 ${
+            active
+              ? 'bg-emerald-500 text-slate-950 border-emerald-300 font-bold'
+              : 'bg-hyrule-bg text-slate-200 border-hyrule-border hover:border-hyrule-gold/50'
+          }">
+            <span>${sec.name}</span>
+            ${pinCount > 0 ? `<span class="px-1.5 py-0.2 rounded-full text-[10px] bg-black/25">${pinCount}</span>` : ''}
+          </button>
+        `;
+      }).join('');
+
+      // SVG de salas conectadas por puertas
+      const svgShapes = ctx.sectionsList.map(sec => renderRoomShapeSvg(sec, sec.id === ctx.section.id)).join('');
+      const svgDoors = ctx.sectionsList.flatMap(sec =>
+        (sec.doors || []).map(d => `
+          <g>
+            <circle cx="${d.x}" cy="${d.y}" r="2.2" fill="#f3d36b" stroke="#08120e" stroke-width="0.7"/>
+          </g>
+        `)
+      ).join('');
+      const svgLabels = ctx.sectionsList.map(sec => {
+        const cx = sec.coords.x + sec.coords.w / 2;
+        const cy = sec.coords.y + sec.coords.h / 2;
+        const shortName = sec.name.split(' y ')[0].slice(0, 16);
+        return `<text x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="middle" fill="#e2e8f0" font-size="3.4" font-weight="600" pointer-events="none">${shortName}</text>`;
+      }).join('');
+
+      const pinMarkersHtml = currentPins.map(pin => {
+        const meta = PIN_TYPES[pin.type] || PIN_TYPES.note;
+        return `
+          <button
+            type="button"
+            onclick="event.stopPropagation(); openEditPinModal('${pin.id}')"
+            style="left: ${pin.x}%; top: ${pin.y}%;"
+            class="pin-marker absolute z-20 flex items-center justify-center w-7 h-7 rounded-full shadow-lg border-2 ${
+              pin.resolved ? 'bg-slate-800 border-emerald-400 opacity-70' : 'bg-hyrule-card border-hyrule-goldLight'
+            }"
+            title="${pin.text || meta.label}"
+          >
+            <span class="text-sm leading-none">${meta.icon}</span>
+          </button>
+        `;
+      }).join('');
+
+      const pinTypeButtons = Object.entries(PIN_TYPES).map(([key, cfg]) => {
+        const active = state.activePinType === key;
+        return `
+          <button
+            type="button"
+            onclick="selectPinType('${key}')"
+            class="px-2.5 py-1 rounded-xl text-xs font-semibold border transition flex items-center gap-1 ${
+              active
+                ? 'bg-hyrule-gold text-hyrule-bg border-hyrule-goldLight'
+                : 'bg-hyrule-bg text-slate-300 border-hyrule-border'
+            }"
+          >
+            <span>${cfg.icon}</span>
+            <span>${cfg.label}</span>
+          </button>
+        `;
+      }).join('');
+
+      const notesListHtml = currentPins.length === 0
+        ? `<p class="text-xs text-slate-400 py-2">Toca cualquier punto del mapa de esta sección para colocar un marcador y escribir una nota.</p>`
+        : currentPins.map(pin => {
+            const meta = PIN_TYPES[pin.type] || PIN_TYPES.note;
+            return `
+              <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-hyrule-bg border border-hyrule-border">
+                <button onclick="openEditPinModal('${pin.id}')" class="flex-1 text-left flex items-center gap-2.5 min-w-0">
+                  <span class="text-base shrink-0">${meta.icon}</span>
+                  <div class="min-w-0">
+                    <div class="text-xs font-semibold ${pin.resolved ? 'line-through text-slate-400' : 'text-slate-100'} truncate">
+                      ${pin.text || meta.label}
+                    </div>
+                    <div class="text-[10px] text-slate-400">${meta.label} · (${Math.round(pin.x)}%, ${Math.round(pin.y)}%)</div>
+                  </div>
+                </button>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button onclick="togglePinResolved('${pin.id}')" class="px-2 py-1 rounded-lg text-[11px] font-bold border ${pin.resolved ? 'bg-emerald-500 text-slate-950 border-emerald-400' : 'bg-hyrule-card text-slate-300 border-hyrule-border'}">✓</button>
+                  <button onclick="deletePin('${pin.id}')" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-red-950/60 text-red-300 border border-red-700/50">✕</button>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+      return `
+        <div class="bg-hyrule-card border border-hyrule-border rounded-2xl p-3.5 space-y-3">
+          ${categorySwitcher}
+          ${selectorHtml}
+          <div class="space-y-1.5 pt-1 border-t border-hyrule-border/70">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Secciones conectadas por puertas:</div>
+            <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">${sectionPills}</div>
+          </div>
+        </div>
+
+        <div class="bg-hyrule-card border border-hyrule-border rounded-2xl p-3.5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-hyrule-goldLight">${ctx.section.name}</h3>
+              <p class="text-[11px] text-slate-400">${ctx.section.exits}</p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-1.5">
+            ${pinTypeButtons}
+          </div>
+
+          <div
+            id="map-canvas-box"
+            onclick="handleMapCanvasClick(event)"
+            class="relative w-full aspect-[4/3] rounded-2xl overflow-hidden border border-hyrule-border dungeon-grid cursor-crosshair select-none bg-[#06100c]"
+          >
+            <svg viewBox="0 0 100 100" class="w-full h-full">
+              ${svgShapes}
+              ${svgDoors}
+              ${svgLabels}
+            </svg>
+            ${pinMarkersHtml}
+          </div>
+          <p class="text-[11px] text-slate-400 text-center">Toca el plano para añadir un marcador · Toca un marcador para editar su nota</p>
+        </div>
+
+        <div class="bg-hyrule-card border border-hyrule-border rounded-2xl p-3.5 space-y-2">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-hyrule-gold">Anotaciones en esta sección (${currentPins.length})</h4>
+          <div class="space-y-2">${notesListHtml}</div>
+        </div>
+      `;
+    }
+
+    function handleMapCanvasClick(e) {
+      const box = document.getElementById('map-canvas-box');
+      if (!box) return;
+      const rect = box.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+
+      const x = Math.max(4, Math.min(96, ((e.clientX - rect.left) / rect.width) * 100));
+      const y = Math.max(6, Math.min(94, ((e.clientY - rect.top) / rect.height) * 100));
+      openCreatePinModal(x, y);
+    }
+    window.handleMapCanvasClick = handleMapCanvasClick;
+
+    function openCreatePinModal(x, y) {
+      const meta = PIN_TYPES[state.activePinType] || PIN_TYPES.note;
+      openModal(
+        `Nuevo Marcador ${meta.icon}`,
+        `
+          <div class="space-y-3">
+            <p class="text-xs text-slate-400">Tipo: <strong class="text-hyrule-goldLight">${meta.label}</strong> · Posición: ${Math.round(x)}%, ${Math.round(y)}%</p>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Anotación</label>
+              <input id="pin-note-input" type="text" placeholder="Ej: Cofre con llave pequeña o Skulltula en pared..." class="w-full bg-hyrule-bg border border-hyrule-border focus:border-hyrule-gold rounded-xl px-3 py-2 text-xs text-white focus:outline-none"/>
+            </div>
+            <div class="flex justify-end gap-2 pt-1">
+              <button onclick="closeModal()" class="px-3 py-1.5 rounded-xl bg-hyrule-bg border border-hyrule-border text-xs font-semibold">Cancelar</button>
+              <button onclick="saveNewPin(${x.toFixed(1)}, ${y.toFixed(1)})" class="px-4 py-1.5 rounded-xl bg-hyrule-gold text-hyrule-bg text-xs font-bold">Guardar marcador</button>
+            </div>
+          </div>
+        `
+      );
+      setTimeout(() => {
+        const inp = document.getElementById('pin-note-input');
+        if (inp) inp.focus();
+      }, 50);
+    }
+
+    function saveNewPin(x, y) {
+      const ctx = getActiveMapContext();
+      const inp = document.getElementById('pin-note-input');
+      const text = inp ? inp.value.trim() : '';
+      const meta = PIN_TYPES[state.activePinType] || PIN_TYPES.note;
+
+      if (!state.mapPins[ctx.section.id]) state.mapPins[ctx.section.id] = [];
+      state.mapPins[ctx.section.id].push({
+        id: 'pin_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        x: Number(x),
+        y: Number(y),
+        type: state.activePinType,
+        text: text || meta.label,
+        resolved: false
+      });
+
+      saveState();
+      closeModal();
+      renderApp();
+      showToast('Marcador guardado');
+    }
+    window.saveNewPin = saveNewPin;
+
+    function openEditPinModal(pinId) {
+      const ctx = getActiveMapContext();
+      const list = state.mapPins[ctx.section.id] || [];
+      const pin = list.find(p => p.id === pinId);
+      if (!pin) return;
+
+      openModal(
+        'Editar Marcador',
+        `
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Anotación</label>
+              <input id="edit-pin-input" type="text" value="${(pin.text || '').replace(/"/g, '&quot;')}" class="w-full bg-hyrule-bg border border-hyrule-border focus:border-hyrule-gold rounded-xl px-3 py-2 text-xs text-white focus:outline-none"/>
+            </div>
+            <div class="flex items-center justify-between pt-1">
+              <button onclick="deletePin('${pin.id}'); closeModal();" class="px-3 py-1.5 rounded-xl bg-red-950/70 border border-red-700/60 text-red-200 text-xs font-semibold">Eliminar</button>
+              <div class="flex gap-2">
+                <button onclick="closeModal()" class="px-3 py-1.5 rounded-xl bg-hyrule-bg border border-hyrule-border text-xs font-semibold">Cerrar</button>
+                <button onclick="saveEditedPin('${pin.id}')" class="px-4 py-1.5 rounded-xl bg-hyrule-gold text-hyrule-bg text-xs font-bold">Guardar</button>
+              </div>
+            </div>
+          </div>
+        `
+      );
+    }
+    window.openEditPinModal = openEditPinModal;
+
+    function saveEditedPin(pinId) {
+      const ctx = getActiveMapContext();
+      const list = state.mapPins[ctx.section.id] || [];
+      const pin = list.find(p => p.id === pinId);
+      const inp = document.getElementById('edit-pin-input');
+      if (pin && inp) {
+        pin.text = inp.value.trim() || (PIN_TYPES[pin.type]?.label || 'Nota');
+        saveState();
+        closeModal();
+        renderApp();
+        showToast('Nota actualizada');
+      }
+    }
+    window.saveEditedPin = saveEditedPin;
+
+    function togglePinResolved(pinId) {
+      const ctx = getActiveMapContext();
+      const list = state.mapPins[ctx.section.id] || [];
+      const pin = list.find(p => p.id === pinId);
+      if (pin) {
+        pin.resolved = !pin.resolved;
+        saveState();
+        renderApp();
+      }
+    }
+    window.togglePinResolved = togglePinResolved;
+
+    function deletePin(pinId) {
+      const ctx = getActiveMapContext();
+      if (!state.mapPins[ctx.section.id]) return;
+      state.mapPins[ctx.section.id] = state.mapPins[ctx.section.id].filter(p => p.id !== pinId);
+      saveState();
+      renderApp();
+      showToast('Marcador eliminado');
+    }
+    window.deletePin = deletePin;
+
+    // =========================================================================
+    // RESPALDO Y REINICIO
+    // =========================================================================
+    function openBackupModal() {
+      const jsonStr = JSON.stringify(state);
+      openModal(
+        'Respaldo y Reinicio de Partida',
+        `
+          <div class="space-y-3">
+            <p class="text-xs text-slate-400">Copia o pega tus datos de progreso guardados en este dispositivo:</p>
+            <textarea id="backup-textarea" rows="4" class="w-full bg-hyrule-bg border border-hyrule-border rounded-xl p-2.5 text-[11px] font-mono text-slate-200 focus:outline-none">${jsonStr}</textarea>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="copyBackupText()" class="px-3 py-1.5 rounded-xl bg-hyrule-gold text-hyrule-bg text-xs font-bold">📋 Copiar</button>
+              <button onclick="importBackupText()" class="px-3 py-1.5 rounded-xl bg-emerald-500 text-slate-950 text-xs font-bold">📥 Importar</button>
+              <button onclick="resetAllProgress()" class="px-3 py-1.5 rounded-xl bg-red-950 border border-red-700 text-red-200 text-xs font-semibold ml-auto">🗑️ Reiniciar todo</button>
+            </div>
+          </div>
+        `
+      );
+    }
+    window.openBackupModal = openBackupModal;
+
+    function copyBackupText() {
+      const ta = document.getElementById('backup-textarea');
+      if (!ta) return;
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Copiado al portapapeles');
+      } catch (e) {
+        showToast('Selecciona y copia el texto manualmente');
+      }
+    }
+    window.copyBackupText = copyBackupText;
+
+    function importBackupText() {
+      const ta = document.getElementById('backup-textarea');
+      if (!ta) return;
+      try {
+        const parsed = JSON.parse(ta.value);
+        if (parsed && typeof parsed === 'object') {
+          state = {
+            ...state,
+            ...parsed,
+            completedIds: Array.isArray(parsed.completedIds) ? parsed.completedIds : [],
+            revealedHints: Array.isArray(parsed.revealedHints) ? parsed.revealedHints : [],
+            mapPins: parsed.mapPins && typeof parsed.mapPins === 'object' ? parsed.mapPins : {}
+          };
+          saveState();
+          updateHeaderStats();
+          updateNavUI();
+          updateFilterUI();
+          closeModal();
+          renderApp();
+          showToast('Progreso importado');
+        }
+      } catch (e) {
+        showToast('JSON no válido');
+      }
+    }
+    window.importBackupText = importBackupText;
+
+    function resetAllProgress() {
+      state.completedIds = [];
+      state.revealedHints = [];
+      state.mapPins = {};
+      saveState();
+      updateHeaderStats();
+      closeModal();
+      renderApp();
+      showToast('Progreso reiniciado');
+    }
+    window.resetAllProgress = resetAllProgress;
+
+    function renderApp() {
+      const container = document.getElementById('app-content');
+      if (!container) return;
+
+      switch (state.activeTab) {
+        case 'equipo':
+          container.innerHTML = renderChecklistCategory('equipo', 'Equipo y Mejoras');
+          break;
+        case 'canciones':
+          container.innerHTML = renderChecklistCategory('canciones', 'Melodías y Reliquias');
+          break;
+        case 'corazones':
+          container.innerHTML = renderChecklistCategory('corazones', 'Corazones (Jefes y Piezas)');
+          break;
+        case 'skulltulas':
+          container.innerHTML = renderChecklistCategory('skulltulas', 'Skulltulas Doradas (100)');
+          break;
+        case 'soluciones':
+          container.innerHTML = renderSoluciones();
+          break;
+        case 'mapa':
+          container.innerHTML = renderMapa();
+          break;
+        case 'resumen':
+        default:
+          container.innerHTML = renderResumen();
+          break;
+      }
+    }
+
+    // =========================================================================
+    // INICIALIZACIÓN DE LA APLICACIÓN
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      setupPwaManifestAndServiceWorker();
+      loadState();
+
+      const searchInput = document.getElementById('search-input');
+      const clearBtn = document.getElementById('clear-search');
+      if (searchInput) {
+        searchInput.value = state.searchQuery || '';
+        searchInput.addEventListener('input', (e) => {
+          state.searchQuery = e.target.value;
+          if (clearBtn) {
+            clearBtn.classList.toggle('hidden', !state.searchQuery.trim());
+          }
+          renderApp();
+        });
+      }
+
+      updateHeaderStats();
+      updateNavUI();
+      updateFilterUI();
+      renderApp();
+    });
+  </script>
+</body>
+</html>
