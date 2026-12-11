@@ -1,0 +1,1827 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#081320">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Skyward 100%">
+  <link id="pwa-manifest-link" rel="manifest">
+  <link id="pwa-apple-icon" rel="apple-touch-icon">
+  <title>Zelda: Skyward Sword - Rastreador 100%</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Cinzel', 'serif'],
+          },
+          colors: {
+            skyloft: {
+              bg: '#081320',
+              card: '#0f2034',
+              cardHover: '#162d47',
+              border: '#213f61',
+              gold: '#e5b83b',
+              goldLight: '#fde073',
+              sky: '#38bdf8',
+              emerald: '#10b981',
+              crimson: '#ef4444'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+    body {
+      background-color: #081320;
+      color: #f1f5f9;
+      overscroll-behavior-y: none;
+    }
+    ::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #081320;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #213f61;
+      border-radius: 9999px;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes checkPop {
+      0% { transform: scale(0.8); }
+      50% { transform: scale(1.18); }
+      100% { transform: scale(1); }
+    }
+    .animate-pop {
+      animation: checkPop 0.22s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .crest-glow {
+      filter: drop-shadow(0 0 8px rgba(229, 184, 59, 0.45));
+    }
+    .dungeon-grid {
+      background-image:
+        linear-gradient(to right, rgba(56, 189, 248, 0.07) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56, 189, 248, 0.07) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+    @keyframes pinDrop {
+      0% { transform: translate(-50%, -130%) scale(0.5); opacity: 0; }
+      70% { transform: translate(-50%, -85%) scale(1.15); opacity: 1; }
+      100% { transform: translate(-50%, -92%) scale(1); opacity: 1; }
+    }
+    .pin-marker {
+      transform: translate(-50%, -92%);
+      animation: pinDrop 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-skyloft-gold/30 selection:text-skyloft-goldLight pb-24">
+
+  <!-- HEADER FIJO -->
+  <header class="sticky top-0 z-40 bg-[#081320]/95 backdrop-blur-md border-b border-skyloft-border shadow-lg">
+    <div class="max-w-2xl mx-auto px-3.5 pt-3 pb-2.5">
+      <!-- Top Row: Title & Global % -->
+      <div class="flex items-center justify-between gap-2 mb-2.5">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <!-- Emblema de Pelícaro / Trifuerza SVG -->
+          <svg class="w-7 h-7 text-skyloft-gold crest-glow shrink-0" viewBox="0 0 100 92" fill="currentColor">
+            <polygon points="50,4 32,36 68,36"/>
+            <polygon points="32,36 14,68 50,68"/>
+            <polygon points="68,36 50,68 86,68"/>
+            <path d="M12,42 C2,36 2,52 18,56 L30,52 Z" opacity="0.85"/>
+            <path d="M88,42 C98,36 98,52 82,56 L70,52 Z" opacity="0.85"/>
+            <polygon points="44,72 56,72 50,88" opacity="0.9"/>
+          </svg>
+          <div class="min-w-0">
+            <h1 class="font-serif font-bold text-sm sm:text-base tracking-wide text-skyloft-goldLight truncate">
+              SKYWARD SWORD 100%
+            </h1>
+            <p class="text-[11px] text-slate-400 truncate">Rastreador Completo · PWA</p>
+          </div>
+        </div>
+
+        <!-- Circular Progress Badge & PWA Install Button -->
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="install-pwa-btn" onclick="installPwaApp()" class="hidden px-2.5 py-1.5 rounded-full bg-skyloft-gold text-skyloft-bg font-bold text-[11px] shadow hover:brightness-105 transition">
+            📲 Instalar
+          </button>
+          <div class="flex items-center gap-2 bg-skyloft-card border border-skyloft-border rounded-full pl-3 pr-1.5 py-1">
+            <div class="text-right">
+              <div id="header-percent" class="text-xs font-bold text-skyloft-goldLight leading-none">0%</div>
+              <div id="header-count" class="text-[10px] text-slate-400 leading-tight">0 / 0</div>
+            </div>
+            <div class="relative w-8 h-8 flex items-center justify-center">
+              <svg class="w-8 h-8 -rotate-90" viewBox="0 0 36 36">
+                <path class="text-skyloft-border" stroke-width="3.5" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                <path id="header-ring" class="text-skyloft-gold transition-all duration-500" stroke-dasharray="0, 100" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+              </svg>
+              <span class="absolute text-[9px] font-bold text-skyloft-gold">✦</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search Input -->
+      <div class="relative">
+        <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+        </svg>
+        <input
+          id="search-input"
+          type="text"
+          placeholder="Buscar equipo, insecto, tesoro, cubo divino, corazón..."
+          class="w-full bg-skyloft-card border border-skyloft-border focus:border-skyloft-gold rounded-xl pl-9 pr-8 py-2 text-xs sm:text-sm text-slate-100 placeholder-slate-400 focus:outline-none transition"
+        />
+        <button id="clear-search" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1 text-xs">
+          ✕
+        </button>
+      </div>
+
+      <!-- Quick Filter Pills -->
+      <div id="filter-bar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-2.5 pb-0.5">
+        <button onclick="setFilter('all')" data-filter="all" class="filter-pill shrink-0 px-3 py-1 rounded-full text-xs font-semibold transition border">Todos</button>
+        <button onclick="setFilter('pending')" data-filter="pending" class="filter-pill shrink-0 px-3 py-1 rounded-full text-xs font-semibold transition border">Pendientes</button>
+        <button onclick="setFilter('completed')" data-filter="completed" class="filter-pill shrink-0 px-3 py-1 rounded-full text-xs font-semibold transition border">Completados</button>
+        <button onclick="setFilter('sky')" data-filter="sky" class="filter-pill shrink-0 px-3 py-1 rounded-full text-xs font-semibold transition border">Celéstea ☁️</button>
+        <button onclick="setFilter('farone')" data-filter="farone" class="filter-pill shrink-0 px-3 py-1 rounded-full text-xs font-semibold transition border">Farone 🌿</button>
+        <button onclick="setFilter('eldin')" data-filter="eldin" class="filter-pill shrink-0 px-3 py-1 rounded-full text-xs font-semibold transition border">Eldin 🔥</button>
+        <button onclick="setFilter('lanayru')" data-filter="lanayru" class="filter-pill shrink-0 px-3 py-1 rounded-full text-xs font-semibold transition border">Lanayru ⚡</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN SCROLLABLE CONTENT -->
+  <main id="app-content" class="flex-1 max-w-2xl w-full mx-auto px-3.5 pt-4 space-y-4">
+    <!-- Contenido dinámico -->
+  </main>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-300">
+    <div id="toast-msg" class="bg-skyloft-gold text-skyloft-bg font-bold text-xs px-4 py-2 rounded-full shadow-xl border border-skyloft-goldLight">
+      Guardado
+    </div>
+  </div>
+
+  <!-- MODAL BACKUP / RESET / MAP PINS -->
+  <div id="modal-overlay" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-skyloft-card border border-skyloft-border rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="modal-title" class="font-serif font-bold text-base text-skyloft-goldLight">Opciones</h3>
+        <button onclick="closeModal()" class="text-slate-400 hover:text-white p-1 text-lg leading-none">✕</button>
+      </div>
+      <div id="modal-body" class="space-y-3 text-sm text-slate-300"></div>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAVIGATION BAR (NATIVE APP STYLE - 7 TABS) -->
+  <nav class="fixed bottom-0 inset-x-0 z-40 bg-[#081320]/95 backdrop-blur-md border-t border-skyloft-border pb-safe">
+    <div class="max-w-2xl mx-auto grid grid-cols-7 h-16">
+      <button onclick="switchTab('resumen')" data-tab="resumen" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 transition px-0.5">
+        <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+        <span class="text-[9px] sm:text-[10px] font-semibold truncate">Resumen</span>
+      </button>
+
+      <button onclick="switchTab('equipo')" data-tab="equipo" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 transition px-0.5">
+        <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/></svg>
+        <span class="text-[9px] sm:text-[10px] font-semibold truncate">Equipo</span>
+      </button>
+
+      <button onclick="switchTab('coleccion')" data-tab="coleccion" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 transition px-0.5">
+        <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        <span class="text-[9px] sm:text-[10px] font-semibold truncate">Colección</span>
+      </button>
+
+      <button onclick="switchTab('corazones')" data-tab="corazones" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 transition px-0.5">
+        <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+        <span class="text-[9px] sm:text-[10px] font-semibold truncate">Corazones</span>
+      </button>
+
+      <button onclick="switchTab('cubos_gemas')" data-tab="cubos_gemas" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 transition px-0.5">
+        <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+        <span class="text-[9px] sm:text-[10px] font-semibold truncate">Cubos/Gemas</span>
+      </button>
+
+      <button onclick="switchTab('soluciones')" data-tab="soluciones" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 transition px-0.5">
+        <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+        <span class="text-[9px] sm:text-[10px] font-semibold truncate">Soluciones</span>
+      </button>
+
+      <button onclick="switchTab('mapa')" data-tab="mapa" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 transition px-0.5">
+        <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+        <span class="text-[9px] sm:text-[10px] font-semibold truncate">Mapa</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    // =========================================================================
+    // SOPORTE PWA (MANIFEST DINÁMICO, ICONO SVG Y SERVICE WORKER)
+    // =========================================================================
+    let deferredPwaPrompt = null;
+
+    function createSkywardIconDataUrl(size) {
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 120 120">
+          <rect width="120" height="120" rx="26" fill="#081320"/>
+          <rect x="6" y="6" width="108" height="108" rx="22" fill="none" stroke="#e5b83b" stroke-width="3"/>
+          <g fill="#fde073">
+            <polygon points="60,18 42,48 78,48"/>
+            <polygon points="42,48 24,78 60,78"/>
+            <polygon points="78,48 60,78 96,78"/>
+            <path d="M18,52 C6,46 6,64 24,68 L36,62 Z"/>
+            <path d="M102,52 C114,46 114,64 96,68 L84,62 Z"/>
+            <polygon points="54,84 66,84 60,104"/>
+          </g>
+        </svg>
+      `.trim();
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    function setupPwaManifestAndServiceWorker() {
+      try {
+        const icon192 = createSkywardIconDataUrl(192);
+        const icon512 = createSkywardIconDataUrl(512);
+
+        const appleIconLink = document.getElementById('pwa-apple-icon');
+        if (appleIconLink) appleIconLink.href = icon192;
+
+        const manifestObj = {
+          name: 'Zelda: Skyward Sword - Rastreador 100%',
+          short_name: 'Skyward 100%',
+          description: 'Rastreador completo de equipo, insectos, tesoros, corazones, cubos divinos, gemas de gratitud y mapas.',
+          start_url: './',
+          display: 'standalone',
+          orientation: 'portrait',
+          background_color: '#081320',
+          theme_color: '#081320',
+          icons: [
+            { src: icon192, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+            { src: icon512, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+          ]
+        };
+
+        const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+        const manifestUrl = URL.createObjectURL(manifestBlob);
+        const manifestLink = document.getElementById('pwa-manifest-link');
+        if (manifestLink) manifestLink.href = manifestUrl;
+
+        if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+          const swCode = `
+            const CACHE_NAME = 'ss-100-pwa-v1';
+            self.addEventListener('install', (event) => {
+              event.waitUntil(
+                caches.open(CACHE_NAME).then((cache) => cache.addAll(['./'])).catch(() => {})
+              );
+              self.skipWaiting();
+            });
+            self.addEventListener('activate', (event) => {
+              event.waitUntil(
+                caches.keys().then((keys) =>
+                  Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+                )
+              );
+              self.clients.claim();
+            });
+            self.addEventListener('fetch', (event) => {
+              if (event.request.method !== 'GET') return;
+              event.respondWith(
+                fetch(event.request)
+                  .then((res) => {
+                    const copy = res.clone();
+                    caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {});
+                    return res;
+                  })
+                  .catch(() => caches.match(event.request).then((cached) => cached || caches.match('./')))
+              );
+            });
+          `;
+          const swBlob = new Blob([swCode], { type: 'application/javascript' });
+          const swUrl = URL.createObjectURL(swBlob);
+          navigator.serviceWorker.register(swUrl).catch(() => {});
+        }
+      } catch (err) {
+        console.error('Error configurando PWA:', err);
+      }
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPwaPrompt = e;
+      const btn = document.getElementById('install-pwa-btn');
+      if (btn) btn.classList.remove('hidden');
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredPwaPrompt = null;
+      const btn = document.getElementById('install-pwa-btn');
+      if (btn) btn.classList.add('hidden');
+      showToast('¡App instalada en tu dispositivo!');
+    });
+
+    function installPwaApp() {
+      if (!deferredPwaPrompt) {
+        showToast('Usa "Añadir a pantalla de inicio" en tu navegador');
+        return;
+      }
+      deferredPwaPrompt.prompt();
+      deferredPwaPrompt.userChoice.then(() => {
+        deferredPwaPrompt = null;
+        const btn = document.getElementById('install-pwa-btn');
+        if (btn) btn.classList.add('hidden');
+      }).catch(() => {});
+    }
+    window.installPwaApp = installPwaApp;
+
+    // =========================================================================
+    // BASE DE DATOS COMPLETA DE SKYWARD SWORD (100%)
+    // Extraída de Guías Nintendo (Colección, Equipo, Corazones, Cubos y Gemas)
+    // =========================================================================
+    const GAME_DATA = [
+      // --- 1. EQUIPO, ESPADAS, ESCUDOS, ARPAS Y MEJORAS ---
+      { id: 'sw_practice', cat: 'equipo', subcat: 'Evolución de la Espada', name: 'Espada de Prácticas', region: 'sky', hint: 'Te la entrega el instructor Horwell en la sala de entrenamiento de Altárea.' },
+      { id: 'sw_goddess', cat: 'equipo', subcat: 'Evolución de la Espada', name: 'Espada Divina', region: 'sky', hint: 'La obtienes en el interior de la Efigie de la Diosa en Altárea tras seguir a Fay.' },
+      { id: 'sw_goddess_long', cat: 'equipo', subcat: 'Evolución de la Espada', name: 'Espada Divina Alargada', region: 'farone', hint: 'Templada con la Llama de Farore tras superar la Gran Caverna Ancestral.' },
+      { id: 'sw_goddess_white', cat: 'equipo', subcat: 'Evolución de la Espada', name: 'Espada Divina Alba', region: 'lanayru', hint: 'Templada con la Llama de Nayru tras superar el Galeón de las Arenas.' },
+      { id: 'sw_master', cat: 'equipo', subcat: 'Evolución de la Espada', name: 'Espada Maestra', region: 'eldin', hint: 'Templada con la Llama de Din tras superar el Gran Santuario Antiguo.' },
+      { id: 'sw_master_true', cat: 'equipo', subcat: 'Evolución de la Espada', name: 'Auténtica Espada Maestra', region: 'farone', hint: 'Recibe la bendición de Zelda en el Templo del Presidio tras viajar al pasado.' },
+
+      { id: 'obj_sailcloth', cat: 'equipo', subcat: 'Objetos Principales y Reliquias', name: 'Paracaídas', region: 'sky', hint: 'Te lo entrega Zelda tras ganar el Torneo Celeste en Altárea.' },
+      { id: 'obj_harp', cat: 'equipo', subcat: 'Objetos Principales y Reliquias', name: 'Lira de la Diosa', region: 'farone', hint: 'Te la entrega Impa en el Templo del Presidio tras escapar de Grahim.' },
+      { id: 'obj_scale', cat: 'equipo', subcat: 'Objetos Principales y Reliquias', name: 'Escama del Dragón de Agua', region: 'farone', hint: 'Supera el Juicio del Espíritu de Farore en el Bosque de Farone.' },
+      { id: 'obj_earrings', cat: 'equipo', subcat: 'Objetos Principales y Reliquias', name: 'Pendientes Ignífugos', region: 'eldin', hint: 'Supera el Juicio del Espíritu de Din en el Volcán de Eldin.' },
+      { id: 'obj_clawshots', cat: 'equipo', subcat: 'Objetos Principales y Reliquias', name: 'Zarpas Dobles', region: 'lanayru', hint: 'Supera el Juicio del Espíritu de Nayru en el Desierto de Lanayru.' },
+      { id: 'obj_digging_mitts', cat: 'equipo', subcat: 'Objetos Principales y Reliquias', name: 'Guantes de Cavar', region: 'eldin', hint: 'Te los da un Mogma en el Volcán de Eldin antes de entrar al Templo Terrenal.' },
+      { id: 'obj_mogma_mitts', cat: 'equipo', subcat: 'Objetos Principales y Reliquias', name: 'Guantes de Mogma', region: 'eldin', hint: 'En un cofre del Gran Santuario Antiguo; permiten excavar bajo tierra.' },
+
+      { id: 'wheel_slingshot', cat: 'equipo', subcat: 'Rueda de Objetos (8) y Mejoras', name: 'Tirachinas', region: 'farone', hint: 'Te lo entrega un Kikwi en el Bosque de Farone al ayudar al anciano Bucha.' },
+      { id: 'wheel_scattershot', cat: 'equipo', subcat: 'Rueda de Objetos (8) y Mejoras', name: 'Tirachinas Disperso (Mejora)', region: 'sky', hint: 'Mejóralo en la Chatarrería del Bazar de Altárea.' },
+      { id: 'wheel_beetle', cat: 'equipo', subcat: 'Rueda de Objetos (8) y Mejoras', name: 'Telescarabajo', region: 'farone', hint: 'En el cofre principal del Templo de la Contemplación.' },
+      { id: 'wheel_hook_beetle', cat: 'equipo', subcat: 'Rueda de Objetos (8) y Mejoras', name: 'Telescarabajo Garfio (Mejora)', region: 'lanayru', hint: 'Mejora automática en el Desierto de Lanayru al hablar con el robot.' },
+      { id: 'wheel_quick_beetle', cat: 'equipo', subcat: 'Rueda de Objetos (8) y Mejoras', name: 'Telescarabajo Veloz (Mejora)', region: 'sky', hint: 'Mejóralo en la Chatarrería del Bazar.' },
+      { id: 'wheel_tough_beetle', cat: 'equipo', subcat: 'Rueda de Objetos (8) y Mejoras', name: 'Telescarabajo Recio (Mejora)', region: 'sky', hint: 'Segunda mejora en la Chatarrería del Bazar.' },
+      { id: 'wheel_bomb_bag', cat: 'equipo', subcat: 'Rueda de Objetos (8) y Mejoras', name: 'Saco de Bombas', region: 'eldin', hint: 'En un cofre del Templo Terrenal tras vencer a los Lizalfos.' },
+      { id: 'wheel_gust_bellows', cat: 'equipo', subcat: 'Rueda de Objetos (8) y Mejoras', name: 'Ánfora de Aire', region: 'lanayru', hint: 'En un cofre dentro de la Refinería de Lanayru.' },
+      { id: 'wheel_whip', cat: 'equipo', subcat: 'Rueda de Objetos (8) y Mejoras', name: 'Látigo', region: 'farone', hint: 'En un cofre dentro de la Gran Caverna Ancestral.' },
+      { id: 'wheel_bow', cat: 'equipo', subcat: 'Rueda de Objetos (8) y Mejoras', name: 'Arco', region: 'lanayru', hint: 'En un cofre dentro del Galeón de las Arenas.' },
+      { id: 'wheel_iron_bow', cat: 'equipo', subcat: 'Rueda de Objetos (8) y Mejoras', name: 'Arco de Hierro (Mejora)', region: 'sky', hint: 'Mejóralo en la Chatarrería del Bazar.' },
+      { id: 'wheel_sacred_bow', cat: 'equipo', subcat: 'Rueda de Objetos (8) y Mejoras', name: 'Arco Sagrado (Mejora)', region: 'sky', hint: 'Mejora final del arco en la Chatarrería del Bazar.' },
+      { id: 'wheel_bug_net', cat: 'equipo', subcat: 'Rueda de Objetos (8) y Mejoras', name: 'Cazamariposas', region: 'sky', hint: 'Cómpralo por 50 rupias a Terry en su tienda voladora de Altárea.' },
+      { id: 'wheel_big_bug_net', cat: 'equipo', subcat: 'Rueda de Objetos (8) y Mejoras', name: 'Cazamariposas Grande (Mejora)', region: 'sky', hint: 'Mejóralo en la Chatarrería del Bazar.' },
+
+      { id: 'sh_wood', cat: 'equipo', subcat: 'Escudos y Alforja de Aventurero', name: 'Escudo de Madera (+ Reforzado / Robusto)', region: 'sky', hint: 'Cómpralo en el Bazar de Altárea y mejóralo en la Chatarrería.' },
+      { id: 'sh_iron', cat: 'equipo', subcat: 'Escudos y Alforja de Aventurero', name: 'Escudo de Hierro (+ Reforzado / Robusto)', region: 'sky', hint: 'Disponible en la tienda de escudos del Bazar tras avanzar en la aventura.' },
+      { id: 'sh_sacred', cat: 'equipo', subcat: 'Escudos y Alforja de Aventurero', name: 'Escudo Sagrado (+ Divino / de la Diosa)', region: 'sky', hint: 'Disponible en el Bazar tras el Templo Terrenal; regenera su resistencia.' },
+      { id: 'sh_hylian', cat: 'equipo', subcat: 'Escudos y Alforja de Aventurero', name: 'Escudo Hyliano (Indestructible)', region: 'lanayru', hint: 'Gana 8 combates seguidos en el Duelo atronador del Dragón del Trueno.' },
+      { id: 'pouch_exp_1', cat: 'equipo', subcat: 'Escudos y Alforja de Aventurero', name: 'Alforja Extra #1 (Tienda de Terry)', region: 'sky', hint: 'Cómprala en la tienda aérea de Terry por 300 rupias.' },
+      { id: 'pouch_exp_2', cat: 'equipo', subcat: 'Escudos y Alforja de Aventurero', name: 'Alforja Extra #2 (Tienda de Terry)', region: 'sky', hint: 'Cómprala en la tienda aérea de Terry por 600 rupias.' },
+      { id: 'pouch_exp_3', cat: 'equipo', subcat: 'Escudos y Alforja de Aventurero', name: 'Alforja Extra #3 (Tienda de Terry)', region: 'sky', hint: 'Cómprala en la tienda aérea de Terry por 1200 rupias.' },
+      { id: 'pouch_exp_4', cat: 'equipo', subcat: 'Escudos y Alforja de Aventurero', name: 'Alforja Extra #4 (Cofre de Cubo Divino)', region: 'sky', hint: 'Abre el cofre celeste activado por el cubo divino del Volcán de Eldin.' },
+      { id: 'bottles_5', cat: 'equipo', subcat: 'Escudos y Alforja de Aventurero', name: 'Las 5 Botellas Vacías', region: 'all', hint: '1 en Bazar, 2 en cofres de Cubos Divinos, 1 en el Templo de la Contemplación y 1 en el Gran Santuario.' },
+      { id: 'wallet_tycoon', cat: 'equipo', subcat: 'Escudos y Alforja de Aventurero', name: 'Zurrón de Magnate (9000 rupias + 3 extras)', region: 'sky', hint: 'Entrega 50 Gemas de Gratitud a Batolo en Altárea.' },
+
+      // --- 2. COLECCIÓN: 12 INSECTOS, 16 TESOROS Y OTROS (GUÍAS NINTENDO) ---
+      { id: 'bug_01', cat: 'coleccion', subcat: 'Insectos (12)', name: 'Abeja deku', region: 'farone', hint: 'En los panales de abejas de los Confines del bosque (usando cazamariposas).' },
+      { id: 'bug_02', cat: 'coleccion', subcat: 'Insectos (12)', name: 'Celestarabajo', region: 'sky', hint: 'En muchos puntos de Altárea.' },
+      { id: 'bug_03', cat: 'coleccion', subcat: 'Insectos (12)', name: 'Cielérnaga', region: 'sky', hint: 'En Celéstea solo por la noche: isla de Terry, huerto de calabazas de Calabia, río en Altárea.' },
+      { id: 'bug_04', cat: 'coleccion', subcat: 'Insectos (12)', name: 'Cigardunera', region: 'lanayru', hint: 'En el desierto de Lanayru (acércate con sigilo porque echa a volar).' },
+      { id: 'bug_05', cat: 'coleccion', subcat: 'Insectos (12)', name: 'Eldinabajo pelotero', region: 'eldin', hint: 'En algunos lugares del Volcán de Eldin.' },
+      { id: 'bug_06', cat: 'coleccion', subcat: 'Insectos (12)', name: 'Escaracorno de Farone', region: 'farone', hint: 'Embiste los árboles en la Tierra del presidio, Bosque de Farone y Confines del bosque.' },
+      { id: 'bug_07', cat: 'coleccion', subcat: 'Insectos (12)', name: 'Gerúdula', region: 'lanayru', hint: 'En las minas y el desierto de Lanayru (acércate con sigilo).' },
+      { id: 'bug_08', cat: 'coleccion', subcat: 'Insectos (12)', name: 'Hormiga de Lanayru', region: 'lanayru', hint: 'En las minas y el desierto de Lanayru.' },
+      { id: 'bug_09', cat: 'coleccion', subcat: 'Insectos (12)', name: 'Magmariquita', region: 'eldin', hint: 'En algunos lugares del Volcán de Eldin.' },
+      { id: 'bug_10', cat: 'coleccion', subcat: 'Insectos (12)', name: 'Mantis entrenubosa', region: 'sky', hint: 'En muchos puntos de Altárea (usando cazamariposas).' },
+      { id: 'bug_11', cat: 'coleccion', subcat: 'Insectos (12)', name: 'Saltabosques', region: 'farone', hint: 'En la Tierra del presidio, Bosque de Farone y Confines del bosque (usando cazamariposas).' },
+      { id: 'bug_12', cat: 'coleccion', subcat: 'Insectos (12)', name: 'Sacraliposa', region: 'all', hint: 'Muy común en cualquier región (usando cazamariposas).' },
+
+      { id: 'tre_01', cat: 'coleccion', subcat: 'Tesoros (16)', name: 'Alhaja ambarina', region: 'all', hint: 'En diversos lugares de todas las regiones inferiores.' },
+      { id: 'tre_02', cat: 'coleccion', subcat: 'Tesoros (16)', name: 'Alhaja tenebrosa', region: 'all', hint: 'En Hypneas durante los juicios del espíritu y en cofres muy raros.' },
+      { id: 'tre_03', cat: 'coleccion', subcat: 'Tesoros (16)', name: 'Broche calavérico', region: 'all', hint: 'Eliminando bokoblins.' },
+      { id: 'tre_04', cat: 'coleccion', subcat: 'Tesoros (16)', name: 'Broche calavérico de oro', region: 'all', hint: 'Eliminando bokoblins o logrando 28+ tajos en Mil pedazos de bambú.' },
+      { id: 'tre_05', cat: 'coleccion', subcat: 'Tesoros (16)', name: 'Cola de lagarto', region: 'eldin', hint: 'Eliminando lizalfos en el Templo terrenal.' },
+      { id: 'tre_06', cat: 'coleccion', subcat: 'Tesoros (16)', name: 'Cristal maléfico', region: 'all', hint: 'De criaturas que lanzan maldiciones o logrando 20-27 tajos en Mil pedazos de bambú.' },
+      { id: 'tre_07', cat: 'coleccion', subcat: 'Tesoros (16)', name: 'Cuerno de monstruo', region: 'all', hint: 'Usando el Látigo contra bokoblins o logrando 20-27 tajos en Mil pedazos de bambú.' },
+      { id: 'tre_08', cat: 'coleccion', subcat: 'Tesoros (16)', name: 'Garra de monstruo', region: 'all', hint: 'Eliminando enemigos alados (keese).' },
+      { id: 'tre_09', cat: 'coleccion', subcat: 'Tesoros (16)', name: 'Ectoplasma viscoso', region: 'all', hint: 'Eliminando enemigos gelatinosos (chuchus, babarillas deku).' },
+      { id: 'tre_10', cat: 'coleccion', subcat: 'Tesoros (16)', name: 'Flor arcana', region: 'lanayru', hint: 'En las minas y el desierto de Lanayru.' },
+      { id: 'tre_11', cat: 'coleccion', subcat: 'Tesoros (16)', name: 'Larvas de abeja', region: 'farone', hint: 'Derribando panales de abejas con el tirachinas en los Confines del bosque.' },
+      { id: 'tre_12', cat: 'coleccion', subcat: 'Tesoros (16)', name: 'Mineral de Eldin', region: 'eldin', hint: 'En cofres o cavando en agujeros del Volcán de Eldin.' },
+      { id: 'tre_13', cat: 'coleccion', subcat: 'Tesoros (16)', name: 'Objeto perdido de la Diosa', region: 'all', hint: 'En lugares muy escasos o logrando 28+ tajos en Mil pedazos de bambú.' },
+      { id: 'tre_14', cat: 'coleccion', subcat: 'Tesoros (16)', name: 'Planta rodadora', region: 'lanayru', hint: 'En el Desierto de Lanayru usando el cazamariposas.' },
+      { id: 'tre_15', cat: 'coleccion', subcat: 'Tesoros (16)', name: 'Pluma de ave', region: 'farone', hint: 'Atrapando pajarillos con el cazamariposas en la Tierra del presidio.' },
+      { id: 'tre_16', cat: 'coleccion', subcat: 'Tesoros (16)', name: 'Pluma de ave azul', region: 'all', hint: 'Atrapando pájaros azules o logrando 28+ tajos en Mil pedazos de bambú.' },
+
+      { id: 'oth_01', cat: 'coleccion', subcat: 'Objetos Especiales', name: 'Carta de Corvy', region: 'sky', hint: 'Dentro de la Academia de caballeros en Altárea.' },
+      { id: 'oth_02', cat: 'coleccion', subcat: 'Objetos Especiales', name: 'Sonajero', region: 'sky', hint: 'Sobre un molino de Altárea (usa el Telescarabajo Garfio para bajarlo).' },
+      { id: 'oth_03', cat: 'coleccion', subcat: 'Objetos Especiales', name: 'Jaula para insectos de Terry', region: 'sky', hint: 'En Insectia (Interior del cúmulo) ganando la prueba de Vestro.' },
+
+      // --- 3. CORAZONES: 6 CONTENEDORES + 24 PIEZAS + 2 MEDALLONES DE VIDA ---
+      { id: 'hc_01', cat: 'corazones', subcat: 'Contenedores de Corazón (6 Jefes)', name: 'Contenedor: Grahim (Templo de la Contemplación)', region: 'farone', hint: 'Derrota a Grahim en el Templo de la Contemplación.' },
+      { id: 'hc_02', cat: 'corazones', subcat: 'Contenedores de Corazón (6 Jefes)', name: 'Contenedor: Malócula (Templo Terrenal)', region: 'eldin', hint: 'Derrota a Malócula en el Templo Terrenal.' },
+      { id: 'hc_03', cat: 'corazones', subcat: 'Contenedores de Corazón (6 Jefes)', name: 'Contenedor: Morgrad (Refinería de Lanayru)', region: 'lanayru', hint: 'Derrota a Morgrad en la Refinería de Lanayru.' },
+      { id: 'hc_04', cat: 'corazones', subcat: 'Contenedores de Corazón (6 Jefes)', name: 'Contenedor: Irukandji (Gran Caverna Ancestral)', region: 'farone', hint: 'Derrota a Irukandji en la Gran Caverna Ancestral.' },
+      { id: 'hc_05', cat: 'corazones', subcat: 'Contenedores de Corazón (6 Jefes)', name: 'Contenedor: Daidagos (Galeón de las Arenas)', region: 'lanayru', hint: 'Derrota a Daidagos en el Galeón de las Arenas.' },
+      { id: 'hc_06', cat: 'corazones', subcat: 'Contenedores de Corazón (6 Jefes)', name: 'Contenedor: Grahim 2 (Gran Santuario Antiguo)', region: 'eldin', hint: 'Derrota a Grahim en el Gran Santuario Antiguo.' },
+
+      { id: 'lm_01', cat: 'corazones', subcat: 'Medallones de Vida (2)', name: 'Medallón de Vida #1 (Cofre Celeste)', region: 'sky', hint: 'Abre el cofre activado por el Cubo Divino de la entrada del Templo de la Contemplación.' },
+      { id: 'lm_02', cat: 'corazones', subcat: 'Medallones de Vida (2)', name: 'Medallón de Vida #2 (Cofre Celeste)', region: 'sky', hint: 'Abre el cofre activado por el Cubo Divino del Desierto de Lanayru.' },
+
+      { id: 'hp_ss_01', cat: 'corazones', subcat: 'Piezas de Corazón (24)', name: 'Pieza #01 - Altárea (Cueva de la Cascada)', region: 'sky', hint: 'En la zona elevada sobre la cascada de Altárea (accesible con el Telescarabajo o saltando).' },
+      { id: 'hp_ss_02', cat: 'corazones', subcat: 'Piezas de Corazón (24)', name: 'Pieza #02 - Altárea (Tejado Academia)', region: 'sky', hint: 'Usa las Zarpas Dobles en la chimenea de la Academia de Caballeros y entra por el conducto.' },
+      { id: 'hp_ss_03', cat: 'corazones', subcat: 'Piezas de Corazón (24)', name: 'Pieza #03 - Altárea (Almacén de Fledge)', region: 'sky', hint: 'Tras ayudar a Fledge a entrenar, consigue 600 puntos en su minijuego de tiro de calabazas.' },
+      { id: 'hp_ss_04', cat: 'corazones', subcat: 'Piezas de Corazón (24)', name: 'Pieza #04 - Altárea (Recompensa Batolo)', region: 'sky', hint: 'Reúne 10 Gemas de Gratitud y visita a Batolo en Altárea.' },
+      { id: 'hp_ss_05', cat: 'corazones', subcat: 'Piezas de Corazón (24)', name: 'Pieza #05 - Celéstea (Candelabro Calabaza)', region: 'sky', hint: 'En la posada Calabaza, rueda contra el pilar de madera hasta hacer caer la lámpara.' },
+      { id: 'hp_ss_06', cat: 'corazones', subcat: 'Piezas de Corazón (24)', name: 'Pieza #06 - Celéstea (Isla de Terry / Cubo)', region: 'sky', hint: 'Activa el Cubo Divino junto a la isla de Terry y abre el cofre celeste.' },
+      { id: 'hp_ss_07', cat: 'corazones', subcat: 'Piezas de Corazón (24)', name: 'Pieza #07 - Celéstea (Isla de la Ruleta)', region: 'sky', hint: 'Aterriza con el paracaídas pasando por todos los aros y cae en la casilla de 50 rupias.' },
+      { id: 'hp_ss_08', cat: 'corazones', subcat: 'Piezas de Corazón (24)', name: 'Pieza #08 - Celéstea (Cofre Celeste Farone)', region: 'sky', hint: 'Activa el Cubo Divino de los Confines del Bosque y abre su cofre en Celéstea.' },
+      { id: 'hp_ss_09', cat: 'corazones', subcat: 'Piezas de Corazón (24)', name: 'Pieza #09 - Celéstea (Cofre Celeste Eldin)', region: 'sky', hint: 'Activa el Cubo Divino de la Cima del Volcán y abre su cofre en Celéstea.' },
+      { id: 'hp_ss_10', cat: 'corazones', subcat: 'Piezas de Corazón (24)', name: 'Pieza #10 - Celéstea (Cofre Celeste Lanayru)', region: 'sky', hint: 'Activa el Cubo Divino del Mar de Arena y abre su cofre en Celéstea.' },
+      { id: 'hp_ss_11', cat: 'corazones', subcat: 'Piezas de Corazón (24)', name: 'Pieza #11 - Bosque de Farone (Árbol gigante)', region: 'farone', hint: 'Sube por las enredaderas de la pared cerca de la estatua de pelícaro central.' },
+      { id: 'hp_ss_12', cat: 'corazones', subcat: 'Piezas de Corazón (24)', name: 'Pieza #12 - Confines del Bosque (Cuerda floja)', region: 'farone', hint: 'Cruza la cuerda floja cerca del gran árbol y entra en el hueco del tronco.' },
+      { id: 'hp_ss_13', cat: 'corazones', subcat: 'Piezas de Corazón (24)', name: 'Pieza #13 - Templo de la Contemplación', region: 'farone', hint: 'En la sala principal, golpea el cristal de lo alto con el Telescarabajo para abrir la reja.' },
+      { id: 'hp_ss_14', cat: 'corazones', subcat: 'Piezas de Corazón (24)', name: 'Pieza #14 - Tierra del Presidio (Muro Divino)', region: 'farone', hint: 'Dibuja un corazón en el Muro Divino con el Rayo Celestial.' },
+      { id: 'hp_ss_15', cat: 'corazones', subcat: 'Piezas de Corazón (24)', name: 'Pieza #15 - Volcán de Eldin (Subida)', region: 'eldin', hint: 'En una repisa lateral de la pendiente arenosa donde caen rocas.' },
+      { id: 'hp_ss_16', cat: 'corazones', subcat: 'Piezas de Corazón (24)', name: 'Pieza #16 - Volcán de Eldin (Puente colgante)', region: 'eldin', hint: 'Usa las Zarpas Dobles en las dianas sobre el puente hacia el campamento bokoblin.' },
+      { id: 'hp_ss_17', cat: 'corazones', subcat: 'Piezas de Corazón (24)', name: 'Pieza #17 - Volcán de Eldin (Minijuego excavación)', region: 'eldin', hint: 'Gana el minijuego de excavar rupias en nivel experto.' },
+      { id: 'hp_ss_18', cat: 'corazones', subcat: 'Piezas de Corazón (24)', name: 'Pieza #18 - Gran Santuario Antiguo', region: 'eldin', hint: 'Usa los Guantes de Mogma en la sala subterránea de lava para alcanzar el cofre.' },
+      { id: 'hp_ss_19', cat: 'corazones', subcat: 'Piezas de Corazón (24)', name: 'Pieza #19 - Desierto de Lanayru (Muro bombardeable)', region: 'lanayru', hint: 'Explota la pared agrietada junto al muro de entrada del desierto.' },
+      { id: 'hp_ss_20', cat: 'corazones', subcat: 'Piezas de Corazón (24)', name: 'Pieza #20 - Galeón de las Arenas (Popa)', region: 'lanayru', hint: 'Usa las Zarpas Dobles en los mástiles traseros del barco para llegar al cofre.' },
+      { id: 'hp_ss_21', cat: 'corazones', subcat: 'Piezas de Corazón (24)', name: 'Pieza #21 - Astillero (Montaña rusa)', region: 'lanayru', hint: 'Supera el recorrido de vagoneta en el Astillero en menos de 1:05.' },
+      { id: 'hp_ss_22', cat: 'corazones', subcat: 'Piezas de Corazón (24)', name: 'Pieza #22 - Desfiladero de Lanayru (Duelo)', region: 'lanayru', hint: 'Gana 4 combates seguidos en el Duelo atronador del Dragón del Trueno.' },
+      { id: 'hp_ss_23', cat: 'corazones', subcat: 'Piezas de Corazón (24)', name: 'Pieza #23 - Isla de los Cantares (Arpa)', region: 'sky', hint: 'Toca la Lira de la Diosa en la posada Calabaza siguiendo el ritmo del público.' },
+      { id: 'hp_ss_24', cat: 'corazones', subcat: 'Piezas de Corazón (24)', name: 'Pieza #24 - Bazar de Altárea (Adivino)', region: 'sky', hint: 'Cofre celeste tras activar el Cubo Divino oculto en la Tierra del Presidio.' },
+
+      // --- 4. CUBOS DIVINOS (27) Y GEMAS DE GRATITUD (80) ---
+      { id: 'cube_f_01', cat: 'cubos_gemas', subcat: 'Cubos Divinos de Farone (9)', name: 'Cubo Farone #1 - Bosque de Farone (Mirador)', region: 'farone', hint: 'Junto al mirador donde conoces al anciano Kikwi Bucha.' },
+      { id: 'cube_f_02', cat: 'cubos_gemas', subcat: 'Cubos Divinos de Farone (9)', name: 'Cubo Farone #2 - Bosque de Farone (Cuerda)', region: 'farone', hint: 'En la plataforma elevada sobre la cuerda floja del centro del bosque.' },
+      { id: 'cube_f_03', cat: 'cubos_gemas', subcat: 'Cubos Divinos de Farone (9)', name: 'Cubo Farone #3 - Bosque de Farone (Suroeste)', region: 'farone', hint: 'En la zona suroeste detrás de unas lianas/enredaderas.' },
+      { id: 'cube_f_04', cat: 'cubos_gemas', subcat: 'Cubos Divinos de Farone (9)', name: 'Cubo Farone #4 - Entrada Templo Contemplación', region: 'farone', hint: 'A la derecha antes de cruzar el puente hacia el Templo de la Contemplación.' },
+      { id: 'cube_f_05', cat: 'cubos_gemas', subcat: 'Cubos Divinos de Farone (9)', name: 'Cubo Farone #5 - Confines del Bosque (Tronco)', region: 'farone', hint: 'En una rama alta del gran árbol central de los Confines del Bosque.' },
+      { id: 'cube_f_06', cat: 'cubos_gemas', subcat: 'Cubos Divinos de Farone (9)', name: 'Cubo Farone #6 - Confines del Bosque (Cascada)', region: 'farone', hint: 'Detrás o al lado de la cascada en los Confines del Bosque.' },
+      { id: 'cube_f_07', cat: 'cubos_gemas', subcat: 'Cubos Divinos de Farone (9)', name: 'Cubo Farone #7 - Lago Faroria', region: 'farone', hint: 'Salta desde el agua con el giro acuático hacia la plataforma del Lago Faroria.' },
+      { id: 'cube_f_08', cat: 'cubos_gemas', subcat: 'Cubos Divinos de Farone (9)', name: 'Cubo Farone #8 - Tierra del Presidio (Espiral)', region: 'farone', hint: 'En el borde exterior de la espiral del Templo del Presidio.' },
+      { id: 'cube_f_09', cat: 'cubos_gemas', subcat: 'Cubos Divinos de Farone (9)', name: 'Cubo Farone #9 - Tierra del Presidio (Zarpas)', region: 'farone', hint: 'Usa las Zarpas Dobles en la parte alta del bosque junto al Templo del Presidio.' },
+
+      { id: 'cube_e_01', cat: 'cubos_gemas', subcat: 'Cubos Divinos de Eldin (9)', name: 'Cubo Eldin #1 - Volcán de Eldin (Base)', region: 'eldin', hint: 'Cerca de la primera estatua de pelícaro al aterrizar en Eldin.' },
+      { id: 'cube_e_02', cat: 'cubos_gemas', subcat: 'Cubos Divinos de Eldin (9)', name: 'Cubo Eldin #2 - Volcán de Eldin (Rampa)', region: 'eldin', hint: 'En un saliente lateral mientras deslizas por la gran rampa de arena.' },
+      { id: 'cube_e_03', cat: 'cubos_gemas', subcat: 'Cubos Divinos de Eldin (9)', name: 'Cubo Eldin #3 - Volcán de Eldin (Campamento)', region: 'eldin', hint: 'En lo alto de una torre de vigilancia cerca del campamento bokoblin.' },
+      { id: 'cube_e_04', cat: 'cubos_gemas', subcat: 'Cubos Divinos de Eldin (9)', name: 'Cubo Eldin #4 - Entrada Templo Terrenal', region: 'eldin', hint: 'A la izquierda de la puerta del Templo Terrenal.' },
+      { id: 'cube_e_05', cat: 'cubos_gemas', subcat: 'Cubos Divinos de Eldin (9)', name: 'Cubo Eldin #5 - Cueva Subterránea de Lava', region: 'eldin', hint: 'En la zona subterránea donde obtienes los Guantes de Cavar.' },
+      { id: 'cube_e_06', cat: 'cubos_gemas', subcat: 'Cubos Divinos de Eldin (9)', name: 'Cubo Eldin #6 - Cima del Volcán (Exterior)', region: 'eldin', hint: 'Cerca de la cascada de lava en la Cima del Volcán.' },
+      { id: 'cube_e_07', cat: 'cubos_gemas', subcat: 'Cubos Divinos de Eldin (9)', name: 'Cubo Eldin #7 - Cima del Volcán (Zarpas)', region: 'eldin', hint: 'Usa las Zarpas Dobles en la zona superior antes del Gran Santuario.' },
+      { id: 'cube_e_08', cat: 'cubos_gemas', subcat: 'Cubos Divinos de Eldin (9)', name: 'Cubo Eldin #8 - Volcán (Lado Este)', region: 'eldin', hint: 'Tras cruzar el puente con las Zarpas Dobles en el lado este del volcán.' },
+      { id: 'cube_e_09', cat: 'cubos_gemas', subcat: 'Cubos Divinos de Eldin (9)', name: 'Cubo Eldin #9 - Volcán (Cráter)', region: 'eldin', hint: 'En una repisa aislada en el cráter superior.' },
+
+      { id: 'cube_l_01', cat: 'cubos_gemas', subcat: 'Cubos Divinos de Lanayru (9)', name: 'Cubo Lanayru #1 - Minas de Lanayru', region: 'lanayru', hint: 'En la entrada de las Minas de Lanayru sobre una roca.' },
+      { id: 'cube_l_02', cat: 'cubos_gemas', subcat: 'Cubos Divinos de Lanayru (9)', name: 'Cubo Lanayru #2 - Desierto de Lanayru (Norte)', region: 'lanayru', hint: 'En la zona norte del desierto cerca de las arenas movedizas.' },
+      { id: 'cube_l_03', cat: 'cubos_gemas', subcat: 'Cubos Divinos de Lanayru (9)', name: 'Cubo Lanayru #3 - Desierto de Lanayru (Este)', region: 'lanayru', hint: 'En una plataforma rocosa en el sector este del desierto.' },
+      { id: 'cube_l_04', cat: 'cubos_gemas', subcat: 'Cubos Divinos de Lanayru (9)', name: 'Cubo Lanayru #4 - Templo del Tiempo (Desierto)', region: 'lanayru', hint: 'Cerca de las ruinas del Templo del Tiempo en Lanayru.' },
+      { id: 'cube_l_05', cat: 'cubos_gemas', subcat: 'Cubos Divinos de Lanayru (9)', name: 'Cubo Lanayru #5 - Mar de Arena (Muelle)', region: 'lanayru', hint: 'En el muelle principal del Mar de Arena de Lanayru.' },
+      { id: 'cube_l_06', cat: 'cubos_gemas', subcat: 'Cubos Divinos de Lanayru (9)', name: 'Cubo Lanayru #6 - Casa del Almirante', region: 'lanayru', hint: 'En lo alto del tejado o roca trasera de la Casa del Almirante.' },
+      { id: 'cube_l_07', cat: 'cubos_gemas', subcat: 'Cubos Divinos de Lanayru (9)', name: 'Cubo Lanayru #7 - Escondrijo Pirata', region: 'lanayru', hint: 'En la cima de la roca exterior del Escondrijo Pirata (usa las Zarpas).' },
+      { id: 'cube_l_08', cat: 'cubos_gemas', subcat: 'Cubos Divinos de Lanayru (9)', name: 'Cubo Lanayru #8 - Desfiladero de Lanayru', region: 'lanayru', hint: 'En el recorrido del Dragón del Trueno tras activar la cronolita.' },
+      { id: 'cube_l_09', cat: 'cubos_gemas', subcat: 'Cubos Divinos de Lanayru (9)', name: 'Cubo Lanayru #9 - Cuevas de Lanayru', region: 'lanayru', hint: 'En la cueva de unión entre el desierto y el desfiladero.' },
+
+      // Gemas de Gratitud (Agrupadas con las 80 totales)
+      { id: 'gem_q_01', cat: 'cubos_gemas', subcat: 'Misiones de Gemas de Gratitud (65 por misiones)', name: 'Misión #1: Kukiel perdida (5 Gemas)', region: 'sky', hint: 'Habla con la madre de Kukiel en Altárea y encuentra a la niña en casa de Batolo.' },
+      { id: 'gem_q_02', cat: 'cubos_gemas', subcat: 'Misiones de Gemas de Gratitud (65 por misiones)', name: 'Misión #2: Carta de Corvy (5 Gemas)', region: 'sky', hint: 'Entrega la carta de Corvy a Gru o al fantasma del baño de la Academia de noche.' },
+      { id: 'gem_q_03', cat: 'cubos_gemas', subcat: 'Misiones de Gemas de Gratitud (65 por misiones)', name: 'Misión #3: El entrenamiento de Fledge (5 Gemas)', region: 'sky', hint: 'Dale pociones de vigor a Fledge en su habitación de la Academia dos noches seguidas.' },
+      { id: 'gem_q_04', cat: 'cubos_gemas', subcat: 'Misiones de Gemas de Gratitud (65 por misiones)', name: 'Misión #4: La bola de cristal perdida (5 Gemas)', region: 'sky', hint: 'Recupera la bola de cristal del adivino en el Templo de la Contemplación.' },
+      { id: 'gem_q_05', cat: 'cubos_gemas', subcat: 'Misiones de Gemas de Gratitud (65 por misiones)', name: 'Misión #5: El sonajero del bebé (5 Gemas)', region: 'sky', hint: 'Baja el sonajero del molino de Altárea y devuélvelo en la casa de Bertie.' },
+      { id: 'gem_q_06', cat: 'cubos_gemas', subcat: 'Misiones de Gemas de Gratitud (65 por misiones)', name: 'Misión #6: Limpieza en casa de Dalia (5 Gemas)', region: 'sky', hint: 'Limpia el polvo de la casa de Dalia con el Ánfora de Aire.' },
+      { id: 'gem_q_07', cat: 'cubos_gemas', subcat: 'Misiones de Gemas de Gratitud (65 por misiones)', name: 'Misión #7: La cosecha de calabazas (5 Gemas)', region: 'sky', hint: 'Lleva al Kikwi Yerbal a la posada Calabaza para ayudar con la cosecha.' },
+      { id: 'gem_q_08', cat: 'cubos_gemas', subcat: 'Misiones de Gemas de Gratitud (65 por misiones)', name: 'Misión #8: Trabajador de la Posada Calabaza (5 Gemas)', region: 'sky', hint: 'Lleva sopa caliente y apila calabazas en la posada Calabaza.' },
+      { id: 'gem_q_09', cat: 'cubos_gemas', subcat: 'Misiones de Gemas de Gratitud (65 por misiones)', name: 'Misión #9: El nuevo rumbo de Milo (5 Gemas)', region: 'sky', hint: 'Habla con Milo en su casa y enséñale una planta rodadora del desierto.' },
+      { id: 'gem_q_10', cat: 'cubos_gemas', subcat: 'Misiones de Gemas de Gratitud (65 por misiones)', name: 'Misión #10: El romance de Peatrice (5 Gemas)', region: 'sky', hint: 'Habla varios días seguidos con Peatrice en la consigna del Bazar.' },
+      { id: 'gem_q_11', cat: 'cubos_gemas', subcat: 'Misiones de Gemas de Gratitud (65 por misiones)', name: 'Misión #11: El escarabajo de Terry (5 Gemas)', region: 'sky', hint: 'Recupera la jaula de insectos de Terry en Insectia.' },
+      { id: 'gem_q_12', cat: 'cubos_gemas', subcat: 'Misiones de Gemas de Gratitud (65 por misiones)', name: 'Misión #12: El pelícaro herido (5 Gemas)', region: 'sky', hint: 'Lleva medicina al pelícaro herido en una isla cercana a la Isla de la Ruleta.' },
+      { id: 'gem_q_13', cat: 'cubos_gemas', subcat: 'Misiones de Gemas de Gratitud (65 por misiones)', name: 'Misión #13: El duelo de Horwell (5 Gemas)', region: 'sky', hint: 'Ayuda a Owlan en la Academia tras superar el Templo del Presidio.' },
+
+      { id: 'gem_s_01', cat: 'cubos_gemas', subcat: 'Gemas de Gratitud Sueltas por la Noche (15)', name: 'Gema Suelta #01 - Altárea (Habitación de Link)', region: 'sky', hint: 'De noche en la habitación de Link en la Academia de Caballeros.' },
+      { id: 'gem_s_02', cat: 'cubos_gemas', subcat: 'Gemas de Gratitud Sueltas por la Noche (15)', name: 'Gema Suelta #02 - Altárea (Tejado Academia)', region: 'sky', hint: 'De noche sobre el tejado de la Academia de Caballeros.' },
+      { id: 'gem_s_03', cat: 'cubos_gemas', subcat: 'Gemas de Gratitud Sueltas por la Noche (15)', name: 'Gema Suelta #03 - Altárea (Sala de entrenamiento)', region: 'sky', hint: 'De noche en el campo de entrenamiento con espada.' },
+      { id: 'gem_s_04', cat: 'cubos_gemas', subcat: 'Gemas de Gratitud Sueltas por la Noche (15)', name: 'Gema Suelta #04 - Altárea (Junto al Bazar)', region: 'sky', hint: 'De noche detrás del edificio del Bazar.' },
+      { id: 'gem_s_05', cat: 'cubos_gemas', subcat: 'Gemas de Gratitud Sueltas por la Noche (15)', name: 'Gema Suelta #05 - Altárea (Cascada)', region: 'sky', hint: 'De noche cerca de la cueva de la cascada.' },
+      { id: 'gem_s_06', cat: 'cubos_gemas', subcat: 'Gemas de Gratitud Sueltas por la Noche (15)', name: 'Gema Suelta #06 - Altárea (Plaza / Torre)', region: 'sky', hint: 'De noche en la plaza central de Altárea.' },
+      { id: 'gem_s_07', cat: 'cubos_gemas', subcat: 'Gemas de Gratitud Sueltas por la Noche (15)', name: 'Gema Suelta #07 - Altárea (Huerto de árboles)', region: 'sky', hint: 'De noche en la zona alta de árboles de Altárea.' },
+      { id: 'gem_s_08', cat: 'cubos_gemas', subcat: 'Gemas de Gratitud Sueltas por la Noche (15)', name: 'Gema Suelta #08 - Altárea (Camino Efigie Diosa)', region: 'sky', hint: 'De noche en el puente hacia la Efigie de la Diosa.' },
+      { id: 'gem_s_09', cat: 'cubos_gemas', subcat: 'Gemas de Gratitud Sueltas por la Noche (15)', name: 'Gema Suelta #09 - Altárea (Muelle de pelícaros)', region: 'sky', hint: 'De noche junto a uno de los muelles de salto.' },
+      { id: 'gem_s_10', cat: 'cubos_gemas', subcat: 'Gemas de Gratitud Sueltas por la Noche (15)', name: 'Gema Suelta #10 - Altárea (Casa de Kiko)', region: 'sky', hint: 'De noche junto a las casas residenciales de Altárea.' },
+      { id: 'gem_s_11', cat: 'cubos_gemas', subcat: 'Gemas de Gratitud Sueltas por la Noche (15)', name: 'Gema Suelta #11 - Posada Calabaza (Interior)', region: 'sky', hint: 'De noche en el piso superior de la Posada Calabaza.' },
+      { id: 'gem_s_12', cat: 'cubos_gemas', subcat: 'Gemas de Gratitud Sueltas por la Noche (15)', name: 'Gema Suelta #12 - Posada Calabaza (Exterior)', region: 'sky', hint: 'De noche en el cobertizo exterior de la Isla de la Calabaza.' },
+      { id: 'gem_s_13', cat: 'cubos_gemas', subcat: 'Gemas de Gratitud Sueltas por la Noche (15)', name: 'Gema Suelta #13 - Isla de Terry (Dormido)', region: 'sky', hint: 'Duerme en la cama de la tienda de Terry para aparecer de noche en su isla.' },
+      { id: 'gem_s_14', cat: 'cubos_gemas', subcat: 'Gemas de Gratitud Sueltas por la Noche (15)', name: 'Gema Suelta #14 - Altárea (Tras el molino)', region: 'sky', hint: 'De noche cerca de los molinos de viento de Altárea.' },
+      { id: 'gem_s_15', cat: 'cubos_gemas', subcat: 'Gemas de Gratitud Sueltas por la Noche (15)', name: 'Gema Suelta #15 - Altárea (Patio Academia)', region: 'sky', hint: 'De noche en el jardín exterior de la Academia de Caballeros.' }
+    ];
+
+    // =========================================================================
+    // REGIONES DE SKYWARD SWORD (CELÉSTEA, FARONE, ELDIN Y LANAYRU)
+    // =========================================================================
+    const EXTERIOR_ZONES = [
+      {
+        id: 'reg_celestea',
+        name: 'Celéstea y Altárea',
+        subtitle: 'Cielo · Altárea, Posada Calabaza, Isla de Terry e Interior del Cúmulo',
+        sections: [
+          {
+            id: 'sec_cel_altarea',
+            name: 'Altárea (Academia, Bazar y Efigie)',
+            exits: 'Cielo: Mar de Nubes · Interior: Efigie de la Diosa',
+            shape: 'roundedRect',
+            coords: { x: 18, y: 18, w: 64, h: 64 },
+            doors: [
+              { x: 50, y: 18, label: 'Efigie de la Diosa' },
+              { x: 82, y: 50, label: 'Mar de Nubes' }
+            ]
+          },
+          {
+            id: 'sec_cel_islands',
+            name: 'Posada Calabaza, Ruleta e Isla de Terry',
+            exits: 'Oeste: Altárea · Norte: Interior del Cúmulo',
+            shape: 'cross',
+            coords: { x: 20, y: 18, w: 60, h: 64 },
+            doors: [
+              { x: 20, y: 50, label: 'Altárea' },
+              { x: 50, y: 18, label: 'Interior del Cúmulo' }
+            ]
+          },
+          {
+            id: 'sec_cel_thunderhead',
+            name: 'Interior del Cúmulo e Isla de los Cantares',
+            exits: 'Sur: Mar de Nubes',
+            shape: 'octagon',
+            coords: { x: 24, y: 20, w: 52, h: 60 },
+            doors: [
+              { x: 50, y: 80, label: 'Mar de Nubes' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'reg_farone',
+        name: 'Región de Farone',
+        subtitle: 'Tierra del Presidio, Bosque de Farone, Lago Faroria y Confines',
+        sections: [
+          {
+            id: 'sec_far_sealed',
+            name: 'Tierra del Presidio y Templo',
+            exits: 'Norte: Bosque de Farone',
+            shape: 'octagon',
+            coords: { x: 24, y: 46, w: 52, h: 38 },
+            doors: [{ x: 50, y: 46, label: 'Bosque de Farone' }]
+          },
+          {
+            id: 'sec_far_woods',
+            name: 'Bosque de Farone y Gran Árbol',
+            exits: 'Sur: Tierra del Presidio · Este: Lago Faroria · Norte: Confines',
+            shape: 'lShape',
+            coords: { x: 16, y: 18, w: 46, h: 62 },
+            doors: [{ x: 62, y: 36, label: 'Lago Faroria' }, { x: 40, y: 18, label: 'Confines del Bosque' }]
+          },
+          {
+            id: 'sec_far_floria_deep',
+            name: 'Lago Faroria y Confines del Bosque',
+            exits: 'Norte: Templo de la Contemplación / Gran Caverna',
+            shape: 'arch',
+            coords: { x: 64, y: 18, w: 26, h: 62 },
+            doors: [{ x: 77, y: 18, label: 'Templos de Farone' }]
+          }
+        ]
+      },
+      {
+        id: 'reg_eldin',
+        name: 'Región de Eldin',
+        subtitle: 'Volcán de Eldin, Templo Terrenal y Cima del Volcán',
+        sections: [
+          {
+            id: 'sec_eld_volcano',
+            name: 'Volcán de Eldin y Campamento',
+            exits: 'Norte: Entrada Templo Terrenal · Este: Cima del Volcán',
+            shape: 'lShape',
+            coords: { x: 16, y: 20, w: 48, h: 62 },
+            doors: [{ x: 42, y: 20, label: 'Templo Terrenal' }, { x: 64, y: 48, label: 'Cima del Volcán' }]
+          },
+          {
+            id: 'sec_eld_summit',
+            name: 'Cima del Volcán y Gran Santuario',
+            exits: 'Oeste: Volcán de Eldin · Norte: Gran Santuario Antiguo',
+            shape: 'arch',
+            coords: { x: 66, y: 20, w: 24, h: 62 },
+            doors: [{ x: 78, y: 20, label: 'Gran Santuario' }]
+          }
+        ]
+      },
+      {
+        id: 'reg_lanayru',
+        name: 'Región de Lanayru',
+        subtitle: 'Minas, Desierto, Mar de Arena, Astillero, Escondrijo y Desfiladero',
+        sections: [
+          {
+            id: 'sec_lan_mines_desert',
+            name: 'Minas de Lanayru y Desierto',
+            exits: 'Norte: Refinería de Lanayru · Oeste: Mar de Arena',
+            shape: 'roundedRect',
+            coords: { x: 44, y: 22, w: 44, h: 58 },
+            doors: [{ x: 66, y: 22, label: 'Refinería Lanayru' }, { x: 44, y: 50, label: 'Mar de Arena' }]
+          },
+          {
+            id: 'sec_lan_sand_sea',
+            name: 'Mar de Arena, Astillero y Escondrijo Pirata',
+            exits: 'Este: Desierto · Sur: Desfiladero de Lanayru',
+            shape: 'octagon',
+            coords: { x: 12, y: 20, w: 30, h: 62 },
+            doors: [{ x: 42, y: 50, label: 'Desierto' }, { x: 26, y: 82, label: 'Desfiladero' }]
+          }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // LOS 7 TEMPLOS DE SKYWARD SWORD POR PISOS Y SECCIONES CONECTADAS
+    // =========================================================================
+    const DUNGEON_MAPS = [
+      {
+        id: 'skyview_temple',
+        name: 'Templo de la Contemplación',
+        era: 'Farone',
+        floors: [
+          {
+            id: 'sv_1f',
+            name: 'Planta Principal',
+            sections: [
+              { id: 'sv_s1', name: 'Vestíbulo y Ojo de Cristal', exits: 'Norte: Sala Central · Este: Sala del Telescarabajo', shape: 'arch', coords: { x: 22, y: 58, w: 44, h: 30 }, doors: [{ x: 44, y: 58, label: 'Sala Central' }, { x: 66, y: 72, label: 'Sala Telescarabajo' }] },
+              { id: 'sv_s2', name: 'Sala Central y Agua', exits: 'Sur: Vestíbulo · Oeste: Ala Oeste · Norte: Grahim', shape: 'octagon', coords: { x: 26, y: 20, w: 46, h: 34 }, doors: [{ x: 44, y: 54, label: 'Vestíbulo' }, { x: 26, y: 36, label: 'Ala Oeste' }, { x: 50, y: 20, label: 'Puerta Grahim' }] },
+              { id: 'sv_s3', name: 'Ala Oeste y Enredaderas', exits: 'Este: Sala Central', shape: 'roundedRect', coords: { x: 6, y: 22, w: 18, h: 32 }, doors: [{ x: 24, y: 36, label: 'Sala Central' }] },
+              { id: 'sv_s4', name: 'Sala del Telescarabajo y Jefe', exits: 'Oeste: Vestíbulo / Central', shape: 'lShape', coords: { x: 74, y: 20, w: 18, h: 64 }, doors: [{ x: 74, y: 72, label: 'Vestíbulo' }] }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'earth_temple',
+        name: 'Templo Terrenal',
+        era: 'Eldin',
+        floors: [
+          {
+            id: 'et_1f',
+            name: 'Nivel de Lava',
+            sections: [
+              { id: 'et_s1', name: 'Entrada y Puente Levadizo', exits: 'Norte: Lago de Lava · Este: Sala de Lizalfos', shape: 'arch', coords: { x: 22, y: 58, w: 44, h: 30 }, doors: [{ x: 44, y: 58, label: 'Lago de Lava' }, { x: 66, y: 72, label: 'Sala Lizalfos' }] },
+              { id: 'et_s2', name: 'Lago de Lava y Esfera', exits: 'Sur: Entrada · Norte: Rampa de Malócula', shape: 'octagon', coords: { x: 26, y: 20, w: 46, h: 34 }, doors: [{ x: 44, y: 54, label: 'Entrada' }, { x: 50, y: 20, label: 'Cámara Malócula' }] },
+              { id: 'et_s3', name: 'Sala de Lizalfos y Saco de Bombas', exits: 'Oeste: Entrada', shape: 'lShape', coords: { x: 74, y: 22, w: 18, h: 62 }, doors: [{ x: 74, y: 72, label: 'Entrada' }] }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'lanayru_mining',
+        name: 'Refinería de Lanayru',
+        era: 'Lanayru',
+        floors: [
+          {
+            id: 'lm_1f',
+            name: 'Planta de Cronolitas',
+            sections: [
+              { id: 'lm_s1', name: 'Vestíbulo y Cintas Transportadoras', exits: 'Norte: Nave Central · Este: Ánfora de Aire', shape: 'roundedRect', coords: { x: 20, y: 56, w: 46, h: 30 }, doors: [{ x: 44, y: 56, label: 'Nave Central' }, { x: 66, y: 70, label: 'Ánfora Aire' }] },
+              { id: 'lm_s2', name: 'Nave Central y Vagonetas', exits: 'Sur: Vestíbulo · Oeste: Sala Arena · Norte: Morgrad', shape: 'cross', coords: { x: 24, y: 18, w: 48, h: 34 }, doors: [{ x: 44, y: 52, label: 'Vestíbulo' }, { x: 24, y: 35, label: 'Sala Arena' }, { x: 50, y: 18, label: 'Puerta Morgrad' }] },
+              { id: 'lm_s3', name: 'Sala del Ánfora de Aire', exits: 'Oeste: Vestíbulo', shape: 'lShape', coords: { x: 74, y: 22, w: 18, h: 60 }, doors: [{ x: 74, y: 70, label: 'Vestíbulo' }] }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'ancient_cistern',
+        name: 'Gran Caverna Ancestral',
+        era: 'Farone',
+        floors: [
+          {
+            id: 'ac_1f',
+            name: 'Salón de la Estatua',
+            sections: [
+              { id: 'ac_s1', name: 'Salón Principal y Estanque', exits: 'Norte: Estatua Central · Este: Sala del Látigo', shape: 'octagon', coords: { x: 24, y: 48, w: 50, h: 36 }, doors: [{ x: 50, y: 48, label: 'Cámara Irukandji' }, { x: 74, y: 66, label: 'Sala Látigo' }] },
+              { id: 'ac_s2', name: 'Cámara de Irukandji', exits: 'Sur: Salón Principal', shape: 'arch', coords: { x: 28, y: 12, w: 44, h: 32 }, doors: [{ x: 50, y: 44, label: 'Salón Principal' }] }
+            ]
+          },
+          {
+            id: 'ac_b1',
+            name: 'Subterráneo Sombrío',
+            sections: [
+              { id: 'ac_b1_s1', name: 'Ciénaga y Telaraña', exits: 'Este: Hilo de Ascenso', shape: 'roundedRect', coords: { x: 18, y: 24, w: 42, h: 52 }, doors: [{ x: 60, y: 50, label: 'Hilo Ascenso' }] },
+              { id: 'ac_b1_s2', name: 'Hilo de Ascenso y Bokoblins', exits: 'Oeste: Ciénaga', shape: 'lShape', coords: { x: 62, y: 24, w: 22, h: 52 }, doors: [{ x: 62, y: 50, label: 'Ciénaga' }] }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'sandship',
+        name: 'Galeón de las Arenas',
+        era: 'Lanayru',
+        floors: [
+          {
+            id: 'ss_deck',
+            name: 'Cubierta y Camarotes',
+            sections: [
+              { id: 'ss_s1', name: 'Cubierta Principal y Mástiles', exits: 'Norte: Proa · Sur: Bodega y Arco', shape: 'arch', coords: { x: 24, y: 46, w: 52, h: 38 }, doors: [{ x: 50, y: 46, label: 'Proa / Daidagos' }] },
+              { id: 'ss_s2', name: 'Bodega, Arco y Cámara de Daidagos', exits: 'Sur: Cubierta Principal', shape: 'octagon', coords: { x: 26, y: 10, w: 48, h: 32 }, doors: [{ x: 50, y: 42, label: 'Cubierta' }] }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'fire_sanctuary',
+        name: 'Gran Santuario Antiguo',
+        era: 'Eldin',
+        floors: [
+          {
+            id: 'fs_1f',
+            name: 'Salas de Fuego y Túneles',
+            sections: [
+              { id: 'fs_s1', name: 'Patio de Lava y Manos', exits: 'Norte: Sala de Guantes de Mogma · Este: Túneles', shape: 'roundedRect', coords: { x: 20, y: 52, w: 48, h: 32 }, doors: [{ x: 44, y: 52, label: 'Guantes Mogma' }, { x: 68, y: 68, label: 'Túneles' }] },
+              { id: 'fs_s2', name: 'Sala de Guantes y Cámara de Grahim', exits: 'Sur: Patio de Lava', shape: 'octagon', coords: { x: 24, y: 12, w: 50, h: 36 }, doors: [{ x: 44, y: 48, label: 'Patio de Lava' }] }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'sky_keep',
+        name: 'Torre Celestial',
+        era: 'Altárea',
+        floors: [
+          {
+            id: 'sk_1f',
+            name: 'Salas Deslizantes de la Trifuerza',
+            sections: [
+              { id: 'sk_s1', name: 'Panel de Control y Sala Central', exits: 'Norte: Trifuerza del Valor · Este: Sabiduría · Oeste: Poder', shape: 'cross', coords: { x: 24, y: 22, w: 52, h: 56 }, doors: [{ x: 50, y: 22, label: 'Trifuerza Valor' }, { x: 76, y: 50, label: 'Trifuerza Sabiduría' }, { x: 24, y: 50, label: 'Trifuerza Poder' }] },
+              { id: 'sk_s2', name: 'Santuario de las 3 Trifuerzas', exits: 'Sur: Sala Central', shape: 'octagon', coords: { x: 30, y: 4, w: 40, h: 16 }, doors: [{ x: 50, y: 20, label: 'Sala Central' }] }
+            ]
+          }
+        ]
+      }
+    ];
+
+    const PIN_TYPES = {
+      key: { icon: '🔑', label: 'Llave / Panel', color: '#f59e0b' },
+      cube: { icon: '🧊', label: 'Cubo / Cofre', color: '#38bdf8' },
+      heart: { icon: '❤️', label: 'Pieza Corazón', color: '#ef4444' },
+      bug: { icon: '🪲', label: 'Insecto / Tesoro', color: '#a855f7' },
+      note: { icon: '⚠️', label: 'Nota / Puzzle', color: '#10b981' }
+    };
+
+    // =========================================================================
+    // ESTADO Y PERSISTENCIA (LOCALSTORAGE)
+    // =========================================================================
+    const STORAGE_KEY = 'skyward_sword_100_tracker_v1';
+
+    let state = {
+      activeTab: 'resumen',
+      filter: 'all',
+      searchQuery: '',
+      completedIds: [],
+      revealedHints: [],
+      showCompletedInSolutions: false,
+      mapCategory: 'dungeons',
+      selectedDungeonId: 'skyview_temple',
+      selectedFloorId: 'sv_1f',
+      selectedSectionId: 'sv_s1',
+      selectedExteriorId: 'reg_celestea',
+      selectedExteriorSectionId: 'sec_cel_altarea',
+      activePinType: 'note',
+      mapPins: {}
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = {
+            ...state,
+            ...parsed,
+            completedIds: Array.isArray(parsed.completedIds) ? parsed.completedIds : [],
+            revealedHints: Array.isArray(parsed.revealedHints) ? parsed.revealedHints : [],
+            mapPins: parsed.mapPins && typeof parsed.mapPins === 'object' ? parsed.mapPins : {}
+          };
+        }
+      } catch (e) {
+        console.error('Error al cargar estado:', e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('Error al guardar estado:', e);
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toast-msg');
+      if (!toast || !toastMsg) return;
+      toastMsg.textContent = msg;
+      toast.classList.remove('opacity-0');
+      toast.classList.add('opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0');
+      }, 1800);
+    }
+
+    function openModal(title, bodyHtml) {
+      const overlay = document.getElementById('modal-overlay');
+      const mTitle = document.getElementById('modal-title');
+      const mBody = document.getElementById('modal-body');
+      if (!overlay || !mTitle || !mBody) return;
+      mTitle.textContent = title;
+      mBody.innerHTML = bodyHtml;
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+    }
+
+    function closeModal() {
+      const overlay = document.getElementById('modal-overlay');
+      if (!overlay) return;
+      overlay.classList.add('hidden');
+      overlay.classList.remove('flex');
+    }
+    window.closeModal = closeModal;
+
+    // =========================================================================
+    // NAVEGACIÓN, BÚSQUEDA Y FILTROS
+    // =========================================================================
+    function switchTab(tab) {
+      state.activeTab = tab;
+      saveState();
+      updateNavUI();
+      updateFilterUI();
+      renderApp();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    window.switchTab = switchTab;
+
+    function setFilter(filter) {
+      state.filter = filter;
+      saveState();
+      updateFilterUI();
+      renderApp();
+    }
+    window.setFilter = setFilter;
+
+    function clearSearch() {
+      state.searchQuery = '';
+      const input = document.getElementById('search-input');
+      const clearBtn = document.getElementById('clear-search');
+      if (input) input.value = '';
+      if (clearBtn) clearBtn.classList.add('hidden');
+      saveState();
+      renderApp();
+    }
+    window.clearSearch = clearSearch;
+
+    function toggleItem(id) {
+      const idx = state.completedIds.indexOf(id);
+      let nowDone = false;
+      if (idx === -1) {
+        state.completedIds.push(id);
+        nowDone = true;
+      } else {
+        state.completedIds.splice(idx, 1);
+      }
+      saveState();
+      updateHeaderStats();
+      renderApp();
+      showToast(nowDone ? '✓ Marcado como completado' : 'Marcado como pendiente');
+    }
+    window.toggleItem = toggleItem;
+
+    function toggleHintReveal(id) {
+      const idx = state.revealedHints.indexOf(id);
+      if (idx === -1) {
+        state.revealedHints.push(id);
+      } else {
+        state.revealedHints.splice(idx, 1);
+      }
+      saveState();
+      renderApp();
+    }
+    window.toggleHintReveal = toggleHintReveal;
+
+    function toggleSolutionsCompleted() {
+      state.showCompletedInSolutions = !state.showCompletedInSolutions;
+      saveState();
+      renderApp();
+    }
+    window.toggleSolutionsCompleted = toggleSolutionsCompleted;
+
+    function updateNavUI() {
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isActive = btn.getAttribute('data-tab') === state.activeTab;
+        btn.classList.toggle('text-skyloft-goldLight', isActive);
+        btn.classList.toggle('text-slate-400', !isActive);
+      });
+    }
+
+    function updateFilterUI() {
+      document.querySelectorAll('.filter-pill').forEach(pill => {
+        const f = pill.getAttribute('data-filter');
+        const active = state.filter === f;
+        pill.className = active
+          ? 'filter-pill shrink-0 px-3 py-1 rounded-full text-xs font-semibold transition border bg-skyloft-gold text-skyloft-bg border-skyloft-goldLight shadow'
+          : 'filter-pill shrink-0 px-3 py-1 rounded-full text-xs font-semibold transition border bg-skyloft-card text-slate-300 border-skyloft-border hover:border-skyloft-gold/50';
+      });
+    }
+
+    function updateHeaderStats() {
+      const total = GAME_DATA.length;
+      const done = state.completedIds.length;
+      const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+
+      const pctEl = document.getElementById('header-percent');
+      const countEl = document.getElementById('header-count');
+      const ringEl = document.getElementById('header-ring');
+
+      if (pctEl) pctEl.textContent = `${pct}%`;
+      if (countEl) countEl.textContent = `${done} / ${total}`;
+      if (ringEl) ringEl.setAttribute('stroke-dasharray', `${pct}, 100`);
+    }
+
+    function matchesFilters(item, options = {}) {
+      const isDone = state.completedIds.includes(item.id);
+      const q = (state.searchQuery || '').trim().toLowerCase();
+
+      if (options.category && item.cat !== options.category) return false;
+
+      if (q) {
+        const hay = `${item.name} ${item.subcat} ${item.hint || ''}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+
+      if (state.filter === 'pending' && isDone) return false;
+      if (state.filter === 'completed' && !isDone) return false;
+      if (state.filter === 'sky' && item.region !== 'sky' && item.region !== 'all') return false;
+      if (state.filter === 'farone' && item.region !== 'farone' && item.region !== 'all') return false;
+      if (state.filter === 'eldin' && item.region !== 'eldin' && item.region !== 'all') return false;
+      if (state.filter === 'lanayru' && item.region !== 'lanayru' && item.region !== 'all') return false;
+
+      return true;
+    }
+
+    function getRegionBadge(item) {
+      const map = {
+        sky: '<span class="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30 text-[10px] font-semibold">Celéstea ☁️</span>',
+        farone: '<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[10px] font-semibold">Farone 🌿</span>',
+        eldin: '<span class="px-1.5 py-0.5 rounded bg-orange-500/15 text-orange-300 border border-orange-500/30 text-[10px] font-semibold">Eldin 🔥</span>',
+        lanayru: '<span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[10px] font-semibold">Lanayru ⚡</span>',
+        all: '<span class="px-1.5 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 text-[10px] font-semibold">Varias regiones</span>'
+      };
+      return map[item.region] || '';
+    }
+
+    // =========================================================================
+    // RENDERIZADO DE PESTAÑAS PRINCIPALES
+    // =========================================================================
+    function renderChecklistCategory(categoryKey, titleLabel) {
+      const filtered = GAME_DATA.filter(item => matchesFilters(item, { category: categoryKey }));
+      const catAll = GAME_DATA.filter(item => item.cat === categoryKey);
+      const catDone = catAll.filter(item => state.completedIds.includes(item.id)).length;
+
+      if (filtered.length === 0) {
+        return `
+          <div class="bg-skyloft-card border border-skyloft-border rounded-2xl p-6 text-center space-y-2">
+            <div class="text-2xl">🔍</div>
+            <p class="font-semibold text-slate-200 text-sm">No hay elementos en ${titleLabel} con este filtro</p>
+            <p class="text-xs text-slate-400">Cambia el filtro superior o limpia la búsqueda.</p>
+          </div>
+        `;
+      }
+
+      const groups = {};
+      filtered.forEach(item => {
+        if (!groups[item.subcat]) groups[item.subcat] = [];
+        groups[item.subcat].push(item);
+      });
+
+      const headerCard = `
+        <div class="bg-skyloft-card border border-skyloft-border rounded-2xl p-3.5 flex items-center justify-between">
+          <div>
+            <h2 class="font-serif font-bold text-sm sm:text-base text-skyloft-goldLight">${titleLabel}</h2>
+            <p class="text-xs text-slate-400">Mostrando ${filtered.length} · Completados: ${catDone} / ${catAll.length}</p>
+          </div>
+          <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-skyloft-bg border border-skyloft-border text-skyloft-goldLight">
+            ${catAll.length > 0 ? Math.round((catDone / catAll.length) * 100) : 0}%
+          </span>
+        </div>
+      `;
+
+      const groupHtml = Object.entries(groups).map(([subcat, items]) => {
+        const subDone = items.filter(i => state.completedIds.includes(i.id)).length;
+        const rows = items.map(item => {
+          const done = state.completedIds.includes(item.id);
+          return `
+            <button
+              onclick="toggleItem('${item.id}')"
+              class="w-full text-left flex items-center gap-3 p-3 rounded-xl border transition ${
+                done
+                  ? 'bg-emerald-950/35 border-emerald-600/40 text-slate-300'
+                  : 'bg-skyloft-bg/70 border-skyloft-border/80 hover:border-skyloft-gold/50 text-slate-100'
+              }"
+            >
+              <div class="w-6 h-6 rounded-lg flex items-center justify-center shrink-0 border transition ${
+                done
+                  ? 'bg-skyloft-emerald border-skyloft-emerald text-skyloft-bg font-bold animate-pop'
+                  : 'border-slate-500 bg-transparent text-transparent'
+              }">
+                ✓
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="text-xs sm:text-sm font-semibold ${done ? 'line-through text-slate-400' : 'text-slate-100'} truncate">
+                  ${item.name}
+                </div>
+                <div class="flex flex-wrap items-center gap-1 mt-1">
+                  ${getRegionBadge(item)}
+                </div>
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        return `
+          <div class="bg-skyloft-card border border-skyloft-border rounded-2xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2 border-b border-skyloft-border/70 pb-2">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-skyloft-gold">${subcat}</h3>
+              <span class="text-[11px] text-slate-400 font-semibold">${subDone}/${items.length}</span>
+            </div>
+            <div class="space-y-2">${rows}</div>
+          </div>
+        `;
+      }).join('');
+
+      return headerCard + groupHtml;
+    }
+
+    function renderResumen() {
+      const cats = [
+        { key: 'equipo', label: 'Equipo, Espadas y Mejoras', tab: 'equipo', icon: '⚔️' },
+        { key: 'coleccion', label: 'Colección (12 Insectos y 16 Tesoros)', tab: 'coleccion', icon: '🪲' },
+        { key: 'corazones', label: 'Corazones (6 Jefes, 24 Piezas y Medallones)', tab: 'corazones', icon: '❤️' },
+        { key: 'cubos_gemas', label: 'Cubos Divinos (27) y Gemas de Gratitud (80)', tab: 'cubos_gemas', icon: '🧊' }
+      ];
+
+      const total = GAME_DATA.length;
+      const done = state.completedIds.length;
+      const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+
+      const cardsHtml = cats.map(c => {
+        const list = GAME_DATA.filter(i => i.cat === c.key);
+        const cDone = list.filter(i => state.completedIds.includes(i.id)).length;
+        const cPct = list.length > 0 ? Math.round((cDone / list.length) * 100) : 0;
+        return `
+          <button onclick="switchTab('${c.tab}')" class="w-full text-left bg-skyloft-card hover:bg-skyloft-cardHover border border-skyloft-border rounded-2xl p-3.5 transition space-y-2">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <span class="text-xl">${c.icon}</span>
+                <div>
+                  <div class="text-sm font-bold text-slate-100">${c.label}</div>
+                  <div class="text-xs text-slate-400">${cDone} de ${list.length} completados</div>
+                </div>
+              </div>
+              <span class="text-xs font-bold text-skyloft-goldLight">${cPct}%</span>
+            </div>
+            <div class="w-full h-2 bg-skyloft-bg rounded-full overflow-hidden border border-skyloft-border/60">
+              <div class="h-full bg-skyloft-gold transition-all duration-300" style="width: ${cPct}%"></div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      let extraFilteredHtml = '';
+      if (state.filter === 'completed' || (state.searchQuery && state.searchQuery.trim())) {
+        const matched = GAME_DATA.filter(item => matchesFilters(item));
+        extraFilteredHtml = `
+          <div class="bg-skyloft-card border border-skyloft-border rounded-2xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-skyloft-gold">Resultados Filtrados (${matched.length})</h3>
+            </div>
+            ${matched.length === 0 ? `<p class="text-xs text-slate-400 py-2">No hay coincidencias.</p>` : matched.map(item => {
+              const isDone = state.completedIds.includes(item.id);
+              return `
+                <button onclick="toggleItem('${item.id}')" class="w-full text-left flex items-center gap-3 p-2.5 rounded-xl bg-skyloft-bg border border-skyloft-border">
+                  <span class="w-5 h-5 rounded flex items-center justify-center text-xs font-bold ${isDone ? 'bg-skyloft-emerald text-skyloft-bg' : 'border border-slate-500 text-transparent'}">✓</span>
+                  <div class="min-w-0 flex-1">
+                    <div class="text-xs font-semibold ${isDone ? 'line-through text-slate-400' : 'text-slate-100'} truncate">${item.name}</div>
+                    <div class="text-[10px] text-slate-400">${item.subcat}</div>
+                  </div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+
+      return `
+        <div class="bg-gradient-to-br from-[#12263e] to-[#0b1829] border border-skyloft-gold/40 rounded-2xl p-4 shadow-lg space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-[11px] uppercase tracking-wider font-bold text-skyloft-gold">Progreso General</span>
+              <h2 class="font-serif text-xl font-extrabold text-skyloft-goldLight">${pct}% Completado</h2>
+            </div>
+            <div class="text-right">
+              <div class="text-sm font-bold text-slate-100">${done} / ${total}</div>
+              <div class="text-[11px] text-slate-400">Objetivos totales</div>
+            </div>
+          </div>
+          <div class="w-full h-3 bg-skyloft-bg rounded-full overflow-hidden border border-skyloft-border">
+            <div class="h-full bg-gradient-to-r from-skyloft-sky via-skyloft-gold to-skyloft-goldLight transition-all duration-500" style="width: ${pct}%"></div>
+          </div>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button onclick="switchTab('soluciones')" class="px-3 py-1.5 rounded-xl bg-skyloft-gold text-skyloft-bg font-bold text-xs shadow">💡 Ver Soluciones</button>
+            <button onclick="switchTab('mapa')" class="px-3 py-1.5 rounded-xl bg-skyloft-card border border-skyloft-border text-skyloft-goldLight font-semibold text-xs">🗺️ Abrir Mapas y Notas</button>
+            <button onclick="openBackupModal()" class="px-3 py-1.5 rounded-xl bg-skyloft-bg border border-skyloft-border text-slate-300 font-semibold text-xs">💾 Respaldo / Reiniciar</button>
+          </div>
+        </div>
+        ${extraFilteredHtml}
+        <div class="space-y-2.5">${cardsHtml}</div>
+      `;
+    }
+
+    function renderSoluciones() {
+      const items = GAME_DATA.filter(item => {
+        const isDone = state.completedIds.includes(item.id);
+        if (!state.showCompletedInSolutions && isDone) return false;
+        return matchesFilters(item);
+      });
+
+      const pendingTotal = GAME_DATA.filter(i => !state.completedIds.includes(i.id)).length;
+
+      const headerHtml = `
+        <div class="bg-skyloft-card border border-skyloft-border rounded-2xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="font-serif font-bold text-sm sm:text-base text-skyloft-goldLight">Guía de Soluciones</h2>
+              <p class="text-xs text-slate-400">Pendientes por conseguir: <strong class="text-skyloft-goldLight">${pendingTotal}</strong> · Mostrando ${items.length}</p>
+            </div>
+            <button
+              onclick="toggleSolutionsCompleted()"
+              class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${
+                state.showCompletedInSolutions
+                  ? 'bg-skyloft-gold text-skyloft-bg border-skyloft-goldLight'
+                  : 'bg-skyloft-bg text-slate-300 border-skyloft-border'
+              }"
+            >
+              ${state.showCompletedInSolutions ? 'Ocultar hechos' : 'Incluir hechos'}
+            </button>
+          </div>
+        </div>
+      `;
+
+      if (items.length === 0) {
+        return headerHtml + `
+          <div class="bg-skyloft-card border border-skyloft-border rounded-2xl p-6 text-center space-y-2">
+            <div class="text-2xl">🏆</div>
+            <p class="text-sm font-bold text-skyloft-goldLight">¡No hay soluciones pendientes con este filtro!</p>
+          </div>
+        `;
+      }
+
+      const cards = items.map(item => {
+        const isDone = state.completedIds.includes(item.id);
+        const revealed = state.revealedHints.includes(item.id);
+        return `
+          <div class="bg-skyloft-card border border-skyloft-border rounded-2xl p-3.5 space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-xs sm:text-sm font-bold ${isDone ? 'line-through text-slate-400' : 'text-slate-100'}">${item.name}</div>
+                <div class="text-[11px] text-slate-400">${item.subcat}</div>
+                <div class="flex flex-wrap gap-1 mt-1">${getRegionBadge(item)}</div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button
+                  onclick="toggleHintReveal('${item.id}')"
+                  class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-skyloft-bg border border-skyloft-gold/40 text-skyloft-goldLight hover:bg-skyloft-gold/15 transition"
+                >
+                  ${revealed ? '🙈 Ocultar' : '👁️ Ver pista'}
+                </button>
+                <button
+                  onclick="toggleItem('${item.id}')"
+                  class="px-2.5 py-1.5 rounded-xl text-xs font-bold border transition ${
+                    isDone
+                      ? 'bg-skyloft-emerald text-skyloft-bg border-skyloft-emerald'
+                      : 'bg-skyloft-bg text-slate-300 border-skyloft-border'
+                  }"
+                >
+                  ${isDone ? '✓' : 'Marcar'}
+                </button>
+              </div>
+            </div>
+            ${
+              revealed
+                ? `<div class="p-3 rounded-xl bg-skyloft-bg/90 border border-skyloft-gold/30 text-xs text-slate-200 leading-relaxed">${item.hint}</div>`
+                : ''
+            }
+          </div>
+        `;
+      }).join('');
+
+      return headerHtml + `<div class="space-y-2.5">${cards}</div>`;
+    }
+
+    // =========================================================================
+    // SECCIÓN DE MAPAS (7 TEMPLOS + REGIONES + MARCADORES)
+    // =========================================================================
+    function getActiveMapContext() {
+      if (state.mapCategory === 'exterior') {
+        const zone = EXTERIOR_ZONES.find(z => z.id === state.selectedExteriorId) || EXTERIOR_ZONES[0];
+        const section = zone.sections.find(s => s.id === state.selectedExteriorSectionId) || zone.sections[0];
+        return {
+          mode: 'exterior',
+          container: zone,
+          floor: null,
+          section,
+          sectionsList: zone.sections
+        };
+      }
+
+      const dungeon = DUNGEON_MAPS.find(d => d.id === state.selectedDungeonId) || DUNGEON_MAPS[0];
+      const floor = dungeon.floors.find(f => f.id === state.selectedFloorId) || dungeon.floors[0];
+      const section = floor.sections.find(s => s.id === state.selectedSectionId) || floor.sections[0];
+      return {
+        mode: 'dungeon',
+        container: dungeon,
+        floor,
+        section,
+        sectionsList: floor.sections
+      };
+    }
+
+    function setMapCategory(cat) {
+      state.mapCategory = cat;
+      if (cat === 'exterior') {
+        const zone = EXTERIOR_ZONES.find(z => z.id === state.selectedExteriorId) || EXTERIOR_ZONES[0];
+        state.selectedExteriorId = zone.id;
+        state.selectedExteriorSectionId = zone.sections[0].id;
+      } else {
+        const d = DUNGEON_MAPS.find(x => x.id === state.selectedDungeonId) || DUNGEON_MAPS[0];
+        state.selectedDungeonId = d.id;
+        state.selectedFloorId = d.floors[0].id;
+        state.selectedSectionId = d.floors[0].sections[0].id;
+      }
+      saveState();
+      renderApp();
+    }
+    window.setMapCategory = setMapCategory;
+
+    function selectDungeon(id) {
+      const d = DUNGEON_MAPS.find(x => x.id === id) || DUNGEON_MAPS[0];
+      state.selectedDungeonId = d.id;
+      state.selectedFloorId = d.floors[0].id;
+      state.selectedSectionId = d.floors[0].sections[0].id;
+      saveState();
+      renderApp();
+    }
+    window.selectDungeon = selectDungeon;
+
+    function selectFloor(floorId) {
+      const d = DUNGEON_MAPS.find(x => x.id === state.selectedDungeonId) || DUNGEON_MAPS[0];
+      const f = d.floors.find(x => x.id === floorId) || d.floors[0];
+      state.selectedFloorId = f.id;
+      state.selectedSectionId = f.sections[0].id;
+      saveState();
+      renderApp();
+    }
+    window.selectFloor = selectFloor;
+
+    function selectSection(sectionId) {
+      if (state.mapCategory === 'exterior') {
+        state.selectedExteriorSectionId = sectionId;
+      } else {
+        state.selectedSectionId = sectionId;
+      }
+      saveState();
+      renderApp();
+    }
+    window.selectSection = selectSection;
+
+    function selectExteriorZone(zoneId) {
+      const z = EXTERIOR_ZONES.find(x => x.id === zoneId) || EXTERIOR_ZONES[0];
+      state.selectedExteriorId = z.id;
+      state.selectedExteriorSectionId = z.sections[0].id;
+      saveState();
+      renderApp();
+    }
+    window.selectExteriorZone = selectExteriorZone;
+
+    function selectPinType(type) {
+      state.activePinType = type;
+      saveState();
+      renderApp();
+    }
+    window.selectPinType = selectPinType;
+
+    function renderRoomShapeSvg(sec, isActive) {
+      const { x, y, w, h } = sec.coords;
+      const stroke = isActive ? '#fde073' : '#38bdf8';
+      const fill = isActive ? 'rgba(229, 184, 59, 0.22)' : 'rgba(15, 32, 52, 0.88)';
+      const sw = isActive ? '2.4' : '1.6';
+
+      if (sec.shape === 'octagon') {
+        const cut = Math.min(w, h) * 0.22;
+        const pts = [
+          `${x + cut},${y}`,
+          `${x + w - cut},${y}`,
+          `${x + w},${y + cut}`,
+          `${x + w},${y + h - cut}`,
+          `${x + w - cut},${y + h}`,
+          `${x + cut},${y + h}`,
+          `${x},${y + h - cut}`,
+          `${x},${y + cut}`
+        ].join(' ');
+        return `<polygon points="${pts}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+      }
+
+      if (sec.shape === 'arch') {
+        const r = Math.min(w * 0.45, h * 0.35);
+        const d = `M ${x},${y + h} L ${x},${y + r} A ${r},${r} 0 0,1 ${x + w},${y + r} L ${x + w},${y + h} Z`;
+        return `<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+      }
+
+      if (sec.shape === 'cross') {
+        const cw = w * 0.32;
+        const ch = h * 0.32;
+        const d = `M ${x + cw},${y} L ${x + w - cw},${y} L ${x + w - cw},${y + ch} L ${x + w},${y + ch} L ${x + w},${y + h - ch} L ${x + w - cw},${y + h - ch} L ${x + w - cw},${y + h} L ${x + cw},${y + h} L ${x + cw},${y + h - ch} L ${x},${y + h - ch} L ${x},${y + ch} L ${x + cw},${y + ch} Z`;
+        return `<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+      }
+
+      if (sec.shape === 'lShape') {
+        const d = `M ${x},${y} L ${x + w * 0.62},${y} L ${x + w * 0.62},${y + h * 0.58} L ${x + w},${y + h * 0.58} L ${x + w},${y + h} L ${x},${y + h} Z`;
+        return `<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+      }
+
+      return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+    }
+
+    function renderMapa() {
+      const ctx = getActiveMapContext();
+      const currentPins = state.mapPins[ctx.section.id] || [];
+
+      const categorySwitcher = `
+        <div class="grid grid-cols-2 gap-2 bg-skyloft-bg p-1 rounded-2xl border border-skyloft-border">
+          <button onclick="setMapCategory('dungeons')" class="py-2 rounded-xl text-xs font-bold transition ${state.mapCategory === 'dungeons' ? 'bg-skyloft-gold text-skyloft-bg shadow' : 'text-slate-300'}">
+            🏛️ Templos (7)
+          </button>
+          <button onclick="setMapCategory('exterior')" class="py-2 rounded-xl text-xs font-bold transition ${state.mapCategory === 'exterior' ? 'bg-skyloft-gold text-skyloft-bg shadow' : 'text-slate-300'}">
+            ☁️ Regiones y Celéstea
+          </button>
+        </div>
+      `;
+
+      let selectorHtml = '';
+      if (state.mapCategory === 'dungeons') {
+        const dungeonPills = DUNGEON_MAPS.map(d => {
+          const active = d.id === ctx.container.id;
+          return `<button onclick="selectDungeon('${d.id}')" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${active ? 'bg-skyloft-gold text-skyloft-bg border-skyloft-goldLight' : 'bg-skyloft-bg text-slate-300 border-skyloft-border'}">${d.name}</button>`;
+        }).join('');
+
+        const floorPills = ctx.container.floors.map(f => {
+          const active = f.id === ctx.floor.id;
+          return `<button onclick="selectFloor('${f.id}')" class="shrink-0 px-3 py-1 rounded-full text-xs font-bold border transition ${active ? 'bg-sky-400 text-slate-950 border-sky-200' : 'bg-skyloft-bg text-slate-300 border-skyloft-border'}">${f.name}</button>`;
+        }).join('');
+
+        selectorHtml = `
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-skyloft-goldLight">${ctx.container.name}</span>
+              <span class="text-[11px] text-slate-400">${ctx.container.era}</span>
+            </div>
+            <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">${dungeonPills}</div>
+            <div class="flex gap-1.5 overflow-x-auto no-scrollbar">${floorPills}</div>
+          </div>
+        `;
+      } else {
+        const zonePills = EXTERIOR_ZONES.map(z => {
+          const active = z.id === ctx.container.id;
+          return `<button onclick="selectExteriorZone('${z.id}')" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${active ? 'bg-skyloft-gold text-skyloft-bg border-skyloft-goldLight' : 'bg-skyloft-bg text-slate-300 border-skyloft-border'}">${z.name}</button>`;
+        }).join('');
+
+        selectorHtml = `
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-skyloft-goldLight">${ctx.container.name}</span>
+              <span class="text-[11px] text-slate-400">Guías Nintendo</span>
+            </div>
+            <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">${zonePills}</div>
+            <p class="text-[11px] text-slate-400">${ctx.container.subtitle}</p>
+          </div>
+        `;
+      }
+
+      const sectionPills = ctx.sectionsList.map(sec => {
+        const active = sec.id === ctx.section.id;
+        const pinCount = (state.mapPins[sec.id] || []).length;
+        return `
+          <button onclick="selectSection('${sec.id}')" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold border transition flex items-center gap-1.5 ${
+            active
+              ? 'bg-emerald-500 text-slate-950 border-emerald-300 font-bold'
+              : 'bg-skyloft-bg text-slate-200 border-skyloft-border hover:border-skyloft-gold/50'
+          }">
+            <span>${sec.name}</span>
+            ${pinCount > 0 ? `<span class="px-1.5 py-0.2 rounded-full text-[10px] bg-black/25">${pinCount}</span>` : ''}
+          </button>
+        `;
+      }).join('');
+
+      const svgShapes = ctx.sectionsList.map(sec => renderRoomShapeSvg(sec, sec.id === ctx.section.id)).join('');
+      const svgDoors = ctx.sectionsList.flatMap(sec =>
+        (sec.doors || []).map(d => `
+          <g>
+            <circle cx="${d.x}" cy="${d.y}" r="2.2" fill="#fde073" stroke="#081320" stroke-width="0.7"/>
+          </g>
+        `)
+      ).join('');
+      const svgLabels = ctx.sectionsList.map(sec => {
+        const cx = sec.coords.x + sec.coords.w / 2;
+        const cy = sec.coords.y + sec.coords.h / 2;
+        const shortName = sec.name.split(' y ')[0].slice(0, 16);
+        return `<text x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="middle" fill="#e2e8f0" font-size="3.4" font-weight="600" pointer-events="none">${shortName}</text>`;
+      }).join('');
+
+      const pinMarkersHtml = currentPins.map(pin => {
+        const meta = PIN_TYPES[pin.type] || PIN_TYPES.note;
+        return `
+          <button
+            type="button"
+            onclick="event.stopPropagation(); openEditPinModal('${pin.id}')"
+            style="left: ${pin.x}%; top: ${pin.y}%;"
+            class="pin-marker absolute z-20 flex items-center justify-center w-7 h-7 rounded-full shadow-lg border-2 ${
+              pin.resolved ? 'bg-slate-800 border-emerald-400 opacity-70' : 'bg-skyloft-card border-skyloft-goldLight'
+            }"
+            title="${pin.text || meta.label}"
+          >
+            <span class="text-sm leading-none">${meta.icon}</span>
+          </button>
+        `;
+      }).join('');
+
+      const pinTypeButtons = Object.entries(PIN_TYPES).map(([key, cfg]) => {
+        const active = state.activePinType === key;
+        return `
+          <button
+            type="button"
+            onclick="selectPinType('${key}')"
+            class="px-2.5 py-1 rounded-xl text-xs font-semibold border transition flex items-center gap-1 ${
+              active
+                ? 'bg-skyloft-gold text-skyloft-bg border-skyloft-goldLight'
+                : 'bg-skyloft-bg text-slate-300 border-skyloft-border'
+            }"
+          >
+            <span>${cfg.icon}</span>
+            <span>${cfg.label}</span>
+          </button>
+        `;
+      }).join('');
+
+      const notesListHtml = currentPins.length === 0
+        ? `<p class="text-xs text-slate-400 py-2">Toca cualquier punto del mapa de esta sección para colocar un marcador y escribir una nota.</p>`
+        : currentPins.map(pin => {
+            const meta = PIN_TYPES[pin.type] || PIN_TYPES.note;
+            return `
+              <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-skyloft-bg border border-skyloft-border">
+                <button onclick="openEditPinModal('${pin.id}')" class="flex-1 text-left flex items-center gap-2.5 min-w-0">
+                  <span class="text-base shrink-0">${meta.icon}</span>
+                  <div class="min-w-0">
+                    <div class="text-xs font-semibold ${pin.resolved ? 'line-through text-slate-400' : 'text-slate-100'} truncate">
+                      ${pin.text || meta.label}
+                    </div>
+                    <div class="text-[10px] text-slate-400">${meta.label} · (${Math.round(pin.x)}%, ${Math.round(pin.y)}%)</div>
+                  </div>
+                </button>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button onclick="togglePinResolved('${pin.id}')" class="px-2 py-1 rounded-lg text-[11px] font-bold border ${pin.resolved ? 'bg-emerald-500 text-slate-950 border-emerald-400' : 'bg-skyloft-card text-slate-300 border-skyloft-border'}">✓</button>
+                  <button onclick="deletePin('${pin.id}')" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-red-950/60 text-red-300 border border-red-700/50">✕</button>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+      return `
+        <div class="bg-skyloft-card border border-skyloft-border rounded-2xl p-3.5 space-y-3">
+          ${categorySwitcher}
+          ${selectorHtml}
+          <div class="space-y-1.5 pt-1 border-t border-skyloft-border/70">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Secciones conectadas:</div>
+            <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">${sectionPills}</div>
+          </div>
+        </div>
+
+        <div class="bg-skyloft-card border border-skyloft-border rounded-2xl p-3.5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-skyloft-goldLight">${ctx.section.name}</h3>
+              <p class="text-[11px] text-slate-400">${ctx.section.exits}</p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-1.5">
+            ${pinTypeButtons}
+          </div>
+
+          <div
+            id="map-canvas-box"
+            onclick="handleMapCanvasClick(event)"
+            class="relative w-full aspect-[4/3] rounded-2xl overflow-hidden border border-skyloft-border dungeon-grid cursor-crosshair select-none bg-[#060f1a]"
+          >
+            <svg viewBox="0 0 100 100" class="w-full h-full">
+              ${svgShapes}
+              ${svgDoors}
+              ${svgLabels}
+            </svg>
+            ${pinMarkersHtml}
+          </div>
+          <p class="text-[11px] text-slate-400 text-center">Toca el plano para añadir un marcador · Toca un marcador para editar su nota</p>
+        </div>
+
+        <div class="bg-skyloft-card border border-skyloft-border rounded-2xl p-3.5 space-y-2">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-skyloft-gold">Anotaciones en esta sección (${currentPins.length})</h4>
+          <div class="space-y-2">${notesListHtml}</div>
+        </div>
+      `;
+    }
+
+    function handleMapCanvasClick(e) {
+      const box = document.getElementById('map-canvas-box');
+      if (!box) return;
+      const rect = box.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+
+      const x = Math.max(4, Math.min(96, ((e.clientX - rect.left) / rect.width) * 100));
+      const y = Math.max(6, Math.min(94, ((e.clientY - rect.top) / rect.height) * 100));
+      openCreatePinModal(x, y);
+    }
+    window.handleMapCanvasClick = handleMapCanvasClick;
+
+    function openCreatePinModal(x, y) {
+      const meta = PIN_TYPES[state.activePinType] || PIN_TYPES.note;
+      openModal(
+        `Nuevo Marcador ${meta.icon}`,
+        `
+          <div class="space-y-3">
+            <p class="text-xs text-slate-400">Tipo: <strong class="text-skyloft-goldLight">${meta.label}</strong> · Posición: ${Math.round(x)}%, ${Math.round(y)}%</p>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Anotación</label>
+              <input id="pin-note-input" type="text" placeholder="Ej: Cubo divino sobre la roca o cofre con pieza de corazón..." class="w-full bg-skyloft-bg border border-skyloft-border focus:border-skyloft-gold rounded-xl px-3 py-2 text-xs text-white focus:outline-none"/>
+            </div>
+            <div class="flex justify-end gap-2 pt-1">
+              <button onclick="closeModal()" class="px-3 py-1.5 rounded-xl bg-skyloft-bg border border-skyloft-border text-xs font-semibold">Cancelar</button>
+              <button onclick="saveNewPin(${x.toFixed(1)}, ${y.toFixed(1)})" class="px-4 py-1.5 rounded-xl bg-skyloft-gold text-skyloft-bg text-xs font-bold">Guardar marcador</button>
+            </div>
+          </div>
+        `
+      );
+      setTimeout(() => {
+        const inp = document.getElementById('pin-note-input');
+        if (inp) inp.focus();
+      }, 50);
+    }
+
+    function saveNewPin(x, y) {
+      const ctx = getActiveMapContext();
+      const inp = document.getElementById('pin-note-input');
+      const text = inp ? inp.value.trim() : '';
+      const meta = PIN_TYPES[state.activePinType] || PIN_TYPES.note;
+
+      if (!state.mapPins[ctx.section.id]) state.mapPins[ctx.section.id] = [];
+      state.mapPins[ctx.section.id].push({
+        id: 'pin_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        x: Number(x),
+        y: Number(y),
+        type: state.activePinType,
+        text: text || meta.label,
+        resolved: false
+      });
+
+      saveState();
+      closeModal();
+      renderApp();
+      showToast('Marcador guardado');
+    }
+    window.saveNewPin = saveNewPin;
+
+    function openEditPinModal(pinId) {
+      const ctx = getActiveMapContext();
+      const list = state.mapPins[ctx.section.id] || [];
+      const pin = list.find(p => p.id === pinId);
+      if (!pin) return;
+
+      openModal(
+        'Editar Marcador',
+        `
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Anotación</label>
+              <input id="edit-pin-input" type="text" value="${(pin.text || '').replace(/"/g, '&quot;')}" class="w-full bg-skyloft-bg border border-skyloft-border focus:border-skyloft-gold rounded-xl px-3 py-2 text-xs text-white focus:outline-none"/>
+            </div>
+            <div class="flex items-center justify-between pt-1">
+              <button onclick="deletePin('${pin.id}'); closeModal();" class="px-3 py-1.5 rounded-xl bg-red-950/70 border border-red-700/60 text-red-200 text-xs font-semibold">Eliminar</button>
+              <div class="flex gap-2">
+                <button onclick="closeModal()" class="px-3 py-1.5 rounded-xl bg-skyloft-bg border border-skyloft-border text-xs font-semibold">Cerrar</button>
+                <button onclick="saveEditedPin('${pin.id}')" class="px-4 py-1.5 rounded-xl bg-skyloft-gold text-skyloft-bg text-xs font-bold">Guardar</button>
+              </div>
+            </div>
+          </div>
+        `
+      );
+    }
+    window.openEditPinModal = openEditPinModal;
+
+    function saveEditedPin(pinId) {
+      const ctx = getActiveMapContext();
+      const list = state.mapPins[ctx.section.id] || [];
+      const pin = list.find(p => p.id === pinId);
+      const inp = document.getElementById('edit-pin-input');
+      if (pin && inp) {
+        pin.text = inp.value.trim() || (PIN_TYPES[pin.type]?.label || 'Nota');
+        saveState();
+        closeModal();
+        renderApp();
+        showToast('Nota actualizada');
+      }
+    }
+    window.saveEditedPin = saveEditedPin;
+
+    function togglePinResolved(pinId) {
+      const ctx = getActiveMapContext();
+      const list = state.mapPins[ctx.section.id] || [];
+      const pin = list.find(p => p.id === pinId);
+      if (pin) {
+        pin.resolved = !pin.resolved;
+        saveState();
+        renderApp();
+      }
+    }
+    window.togglePinResolved = togglePinResolved;
+
+    function deletePin(pinId) {
+      const ctx = getActiveMapContext();
+      if (!state.mapPins[ctx.section.id]) return;
+      state.mapPins[ctx.section.id] = state.mapPins[ctx.section.id].filter(p => p.id !== pinId);
+      saveState();
+      renderApp();
+      showToast('Marcador eliminado');
+    }
+    window.deletePin = deletePin;
+
+    // =========================================================================
+    // RESPALDO Y REINICIO
+    // =========================================================================
+    function openBackupModal() {
+      const jsonStr = JSON.stringify(state);
+      openModal(
+        'Respaldo y Reinicio de Partida',
+        `
+          <div class="space-y-3">
+            <p class="text-xs text-slate-400">Copia o pega tus datos de progreso guardados en este dispositivo:</p>
+            <textarea id="backup-textarea" rows="4" class="w-full bg-skyloft-bg border border-skyloft-border rounded-xl p-2.5 text-[11px] font-mono text-slate-200 focus:outline-none">${jsonStr}</textarea>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="copyBackupText()" class="px-3 py-1.5 rounded-xl bg-skyloft-gold text-skyloft-bg text-xs font-bold">📋 Copiar</button>
+              <button onclick="importBackupText()" class="px-3 py-1.5 rounded-xl bg-emerald-500 text-slate-950 text-xs font-bold">📥 Importar</button>
+              <button onclick="resetAllProgress()" class="px-3 py-1.5 rounded-xl bg-red-950 border border-red-700 text-red-200 text-xs font-semibold ml-auto">🗑️ Reiniciar todo</button>
+            </div>
+          </div>
+        `
+      );
+    }
+    window.openBackupModal = openBackupModal;
+
+    function copyBackupText() {
+      const ta = document.getElementById('backup-textarea');
+      if (!ta) return;
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Copiado al portapapeles');
+      } catch (e) {
+        showToast('Selecciona y copia el texto manualmente');
+      }
+    }
+    window.copyBackupText = copyBackupText;
+
+    function importBackupText() {
+      const ta = document.getElementById('backup-textarea');
+      if (!ta) return;
+      try {
+        const parsed = JSON.parse(ta.value);
+        if (parsed && typeof parsed === 'object') {
+          state = {
+            ...state,
+            ...parsed,
+            completedIds: Array.isArray(parsed.completedIds) ? parsed.completedIds : [],
+            revealedHints: Array.isArray(parsed.revealedHints) ? parsed.revealedHints : [],
+            mapPins: parsed.mapPins && typeof parsed.mapPins === 'object' ? parsed.mapPins : {}
+          };
+          saveState();
+          updateHeaderStats();
+          updateNavUI();
+          updateFilterUI();
+          closeModal();
+          renderApp();
+          showToast('Progreso importado');
+        }
+      } catch (e) {
+        showToast('JSON no válido');
+      }
+    }
+    window.importBackupText = importBackupText;
+
+    function resetAllProgress() {
+      state.completedIds = [];
+      state.revealedHints = [];
+      state.mapPins = {};
+      saveState();
+      updateHeaderStats();
+      closeModal();
+      renderApp();
+      showToast('Progreso reiniciado');
+    }
+    window.resetAllProgress = resetAllProgress;
+
+    function renderApp() {
+      const container = document.getElementById('app-content');
+      if (!container) return;
+
+      switch (state.activeTab) {
+        case 'equipo':
+          container.innerHTML = renderChecklistCategory('equipo', 'Equipo, Espadas y Mejoras');
+          break;
+        case 'coleccion':
+          container.innerHTML = renderChecklistCategory('coleccion', 'Colección (Insectos y Tesoros)');
+          break;
+        case 'corazones':
+          container.innerHTML = renderChecklistCategory('corazones', 'Corazones y Medallones de Vida');
+          break;
+        case 'cubos_gemas':
+          container.innerHTML = renderChecklistCategory('cubos_gemas', 'Cubos Divinos (27) y Gemas (80)');
+          break;
+        case 'soluciones':
+          container.innerHTML = renderSoluciones();
+          break;
+        case 'mapa':
+          container.innerHTML = renderMapa();
+          break;
+        case 'resumen':
+        default:
+          container.innerHTML = renderResumen();
+          break;
+      }
+    }
+
+    // =========================================================================
+    // INICIALIZACIÓN DE LA APLICACIÓN
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      setupPwaManifestAndServiceWorker();
+      loadState();
+
+      const searchInput = document.getElementById('search-input');
+      const clearBtn = document.getElementById('clear-search');
+      if (searchInput) {
+        searchInput.value = state.searchQuery || '';
+        searchInput.addEventListener('input', (e) => {
+          state.searchQuery = e.target.value;
+          if (clearBtn) {
+            clearBtn.classList.toggle('hidden', !state.searchQuery.trim());
+          }
+          renderApp();
+        });
+      }
+
+      updateHeaderStats();
+      updateNavUI();
+      updateFilterUI();
+      renderApp();
+    });
+  </script>
+</body>
+</html>
